@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="enviro-ui" content="20261201-1230">
+<meta name="enviro-ui" content="20261201-1300">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enviro Travail</title>
 <style>
@@ -212,7 +212,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .tctl .ico svg{width:15px;height:15px}
 .tk.lk.on{background:var(--hv)}
 .jr{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
-.sqw{flex:0 0 auto;min-width:0;max-width:100%;overflow-x:auto}
+.sqw{flex:1 1 auto;width:100%;min-width:0;max-width:100%}
 .jl{flex:1 1 240px;min-width:220px}
 @media (max-width:1000px){#app.sp2{display:block}.pane{position:fixed;right:0;top:calc(40px + env(safe-area-inset-top,0px));bottom:0;width:min(440px,100vw);max-height:none;z-index:40;border-radius:14px 0 0 0}}
 #app{max-width:none !important;margin:0 !important}
@@ -862,7 +862,7 @@ function squares(now){
   let km=3;for(let k=12;k>3;k--)if(wk(k)<=maxW){km=k;break}
   const end=new Date(now.getFullYear(),now.getMonth()+km,0);calEndK=dk(end);
   if(km>rngM&&km!==calMonths){calMonths=km;setTimeout(()=>pullRange(true),50)}
-  const nW=Math.ceil((Math.round((end-st)/864e5)+1)/7),cols="16px repeat("+nW+",var(--sqs,26px))";
+  const nW=Math.ceil((Math.round((end-st)/864e5)+1)/7),cols="16px repeat("+nW+",minmax(0,1fr))";
   const ml=h("div",{class:"sqm"}),g=h("div",{class:"sqg"}),fm=new Intl.DateTimeFormat("fr-FR",{month:"short"});
   ml.style.gridTemplateColumns=cols;g.style.gridTemplateColumns=cols;ml.append(h("span"));
   for(const d of ["L","M","M","J","V","S","D"])g.append(h("span",{class:"sqd",text:d}));
@@ -881,7 +881,7 @@ function squares(now){
         onclick:()=>{const n=Date.now();if(lastSq.k===key&&n-lastSq.t<450){lastSq={k:"",t:0};sel=key;openPane("day",key);return}lastSq={k:key,t:n};sel=key;renderAll()}}))}}
   const sq=h("div",{class:"sqw"},
     h("div",{class:"lg"},h("span",{class:"badge b1",text:nc+(nc>1?" jours critiques":" jour critique")}),h("span",{class:"badge b2",text:ni+(ni>1?" jours importants":" jour important")}),
-      h("span",{text:nx?"Prochain : "+fDay.format(nx):"Aucun jour important à venir."}),h("span",{style:"margin-left:auto;white-space:nowrap"},h("button",{class:"btn sm",title:"Réduire le calendrier",text:"−",onclick:()=>sqSize(-4)}),h("button",{class:"btn sm",title:"Agrandir le calendrier",text:"+",onclick:()=>sqSize(4)}))),hv,ml,g);
+      h("span",{text:nx?"Prochain : "+fDay.format(nx):"Aucun jour important à venir."}),h("span",{style:"margin-left:auto;white-space:nowrap"},h("button",{class:"btn sm",title:"Carrés plus petits (plus de mois affichés)",text:"−",onclick:()=>sqSize(-4)}),h("button",{class:"btn sm",title:"Carrés plus grands (moins de mois affichés)",text:"+",onclick:()=>sqSize(4)}))),hv,ml,g);
   sq.style.setProperty("--sqs",ld("enviro.sqs",34)+"px");
   return sq}
 function impList(b,now){const td=dk(now),by={};
