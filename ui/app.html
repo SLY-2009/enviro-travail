@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="enviro-ui" content="20261201-2100">
+<meta name="enviro-ui" content="20261201-2130">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enviro Travail</title>
 <style>
@@ -263,7 +263,7 @@ a.dk{display:block;text-decoration:none}
 #toast{bottom:calc(100px + env(safe-area-inset-bottom,0px)) !important}
 .pbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 12px}
 .pbar input[type=search]{flex:1;min-width:160px;max-width:300px;padding:5px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:inherit;font:inherit;font-size:13px}
-.pbd{overflow-y:auto;padding-right:4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start}
+.pbd{overflow:visible;padding-right:4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start}
 .pcol{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:var(--card)}
 .pch{display:flex;align-items:center;gap:8px;margin-bottom:4px}.pch b{font-size:16px;white-space:nowrap}.pch{flex-wrap:wrap}
 .psh{font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--mu);margin:12px 0 4px;display:flex;align-items:center;gap:6px;text-transform:uppercase;border-bottom:1px solid var(--bd);padding-bottom:3px}
@@ -278,7 +278,7 @@ a.dk{display:block;text-decoration:none}
 .ptr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 .pn2{display:inline-flex;align-items:center;gap:2px}
 .pft{margin-top:14px}.pft details{margin-top:6px}.pft summary{cursor:pointer}
-.pcnt{font-size:11px;font-weight:700}.pr{border-left:3px solid transparent}.pc.cr{background:#3f9d6e}.pc.cm{background:#8e5bd0;color:#fff}.pfe{grid-column:1/-1;margin-top:8px}.pfe h3{margin:4px 0 8px;font-size:15px;color:var(--act)}.pfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}.pc.cm{background:#8e5bd0;color:#fff}.pc.cp{background:var(--p2)}.pdem{text-decoration:line-through}.pmk{opacity:.85}
+.pcnt{font-size:11px;font-weight:700}.pr{border-left:3px solid transparent}.pc.cr{background:#3f9d6e}.pc.cm{background:#8e5bd0;color:#fff}.pfe{grid-column:1/-1;margin-top:8px}.pfe h3{margin:4px 0 8px;font-size:15px;color:var(--act)}.pfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,330px));gap:12px;align-items:start}.pfd{color:#fff;border-radius:9px;padding:0 7px;font-size:11px;font-weight:600;margin-left:8px}.pfe .pr{gap:5px}.pfe .pn{flex:0 1 auto}.pc.cm{background:#8e5bd0;color:#fff}.pc.cp{background:var(--p2)}.pdem{text-decoration:line-through}.pmk{opacity:.85}
 .ppick{position:fixed;z-index:10001;left:50%;top:14%;transform:translateX(-50%);width:min(460px,92vw);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .ppick input{width:100%;box-sizing:border-box;margin:8px 0;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:inherit;font:inherit}
 .ppl{display:flex;flex-direction:column;gap:3px;max-height:48vh;overflow:auto}.ppl .btn{text-align:left}
@@ -328,6 +328,33 @@ input[type=checkbox]{accent-color:var(--ac)}
 .ptr,.pdrop{border-radius:16px}
 .ev{border-left-width:5px;border-radius:4px}
 .dline{background:var(--ac)}
+
+/* ===== relooking 2 : verre dépoli, dégradés, transparence ===== */
+body{background:radial-gradient(1000px 620px at 8% -8%,rgba(247,185,40,.22),transparent 62%),radial-gradient(900px 620px at 100% 2%,rgba(232,130,28,.15),transparent 58%),radial-gradient(900px 700px at 55% 115%,rgba(90,160,230,.12),transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
+:root[data-theme="light"] body{background:radial-gradient(1000px 620px at 8% -8%,rgba(247,185,40,.32),transparent 62%),radial-gradient(900px 620px at 100% 2%,rgba(255,150,60,.20),transparent 58%),radial-gradient(900px 700px at 55% 115%,rgba(110,170,240,.20),transparent 60%),var(--bg);background-attachment:fixed}
+@media (prefers-color-scheme:light){:root:not([data-theme]) body{background:radial-gradient(1000px 620px at 8% -8%,rgba(247,185,40,.32),transparent 62%),radial-gradient(900px 620px at 100% 2%,rgba(255,150,60,.20),transparent 58%),radial-gradient(900px 700px at 55% 115%,rgba(110,170,240,.20),transparent 60%),var(--bg);background-attachment:fixed}}
+#mb{background:color-mix(in srgb,var(--card) 55%,transparent);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.w,.pcol,.psc,.ptr,.panel,.card.panel,.pane{background:linear-gradient(145deg,color-mix(in srgb,var(--card) 74%,transparent),color-mix(in srgb,var(--card) 48%,transparent));-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 12px 34px rgba(0,0,0,.20)}
+:root[data-theme="light"] .w,:root[data-theme="light"] .pcol,:root[data-theme="light"] .psc,:root[data-theme="light"] .ptr,:root[data-theme="light"] .panel,:root[data-theme="light"] .pane{background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(255,255,255,.52));border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(120,90,30,.12)}
+.w,.pcol{border-radius:22px}
+.pcol,.psc,.ptr{border-radius:20px}
+.card .wh{background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 20%,transparent),transparent 75%)}
+#hc-dj .wh{background:linear-gradient(90deg,rgba(232,130,28,.34),rgba(232,130,28,.04))}
+.wi{background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 38%,transparent),color-mix(in srgb,var(--ac) 12%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+#tabs .tb2{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.14);border-radius:14px}
+:root[data-theme="light"] #tabs .tb2{background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,255,255,.55));box-shadow:0 1px 4px rgba(120,90,30,.14)}
+#tabs .tb2.on,.btn.on,.btn.on:hover{background:linear-gradient(145deg,#ffd75e,#f0a30f 70%,#e8821c);color:#2a1c00;box-shadow:0 4px 14px rgba(240,163,15,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+button,.btn{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+:root[data-theme="light"] button,:root[data-theme="light"] .btn{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.6))}
+button.tb2,.tb2{backdrop-filter:none}
+.pc{background-image:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0));box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.pc.d{background-color:#f5b81e}.pc.cm{background-image:linear-gradient(135deg,#a77bf0,#7a46c4)}.pc.cr{background-image:linear-gradient(135deg,#4cc08a,#2f8d63)}.pc.cp{background-image:linear-gradient(135deg,#f6a23c,#e0701a)}
+.pr{border-radius:10px;transition:background .12s}.pr:hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.sq,.dc{backdrop-filter:none}
+input,select,textarea{background:color-mix(in srgb,var(--card) 60%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.alert{background:linear-gradient(135deg,#ef5b4c,#d23b34);box-shadow:0 8px 22px rgba(215,60,50,.35)}
+.ctx button,:root[data-theme] .ctx button{background:transparent!important;backdrop-filter:none;box-shadow:none}
+.ctx,.bgpop,.toast{-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
 </style></head>
 <body>
 <header id="mb"><b>Enviro Travail</b><nav id="tabs"></nav><span class="sp"></span><button id="bell"></button><button id="rmb" title="Rappels"></button><button id="bgb" title="Couleur du fond">🎨</button><button id="thm"></button><span id="clk"></span></header>
@@ -1222,20 +1249,21 @@ function copyTxt(s,msg){const ok=()=>toast(msg||"Copié");
   try{navigator.clipboard.writeText(s).then(ok,fb)}catch{fb()}}
 const pMailUrl=l=>composeUrl()+"&to="+encodeURIComponent(l.join(","));
 function pfeSec(bd,s){const P=promos||{},F=P.pfe||[];if(!F.length)return;const M=pMerge(),pm=pfeMatch(F,M.L),pr=[];
-  for(const m of pm){if(/^transversal/i.test(m.e.proj))continue;let g=pr.find(x=>x.n===m.e.proj);if(!g)pr.push(g={n:m.e.proj,l:[]});g.l.push(m)}
+  for(const m of pm){let g=pr.find(x=>x.n===m.e.proj);if(!g)pr.push(g={n:m.e.proj,l:[]});g.l.push(m)}
   if(!pr.length)return;const sec=h("section",{class:"pfe"},h("h3",{text:"Projets PFE 2027 · Game"}),h("div",{class:"pfg"}));
   for(const g of pr){let L=g.l;if(s)L=L.filter(m=>(m.e.full+" "+m.e.nom+" "+m.e.pre).toLowerCase().includes(s));if(s&&!L.length)continue;
     const nf=f=>L.filter(m=>m.e.f===f).length;
-    sec.lastChild.append(h("div",{class:"pcol"},h("div",{class:"pch"},h("b",{text:g.n}),h("span",{class:"pmu",text:g.l.length+" étudiants"}),...["GA","GD","PROG"].map(f=>nf(f)?h("span",{class:"pcnt",style:"color:"+FC[f],text:f+" "+nf(f)}):null)),
+    sec.lastChild.append(h("div",{class:"pcol"},h("div",{class:"pch"},h("b",{text:/^transversal/i.test(g.n)?"Équipe transversale":g.n}),h("span",{class:"pmu",text:g.l.length+" étudiants"}),...["GA","GD","PROG"].map(f=>nf(f)?h("span",{class:"pcnt",style:"color:"+FC[f],text:f+" "+nf(f)}):null)),
       ...L.map(m=>{const p=m.s,nm=p?p.d:(m.e.full||(m.e.pre+" "+m.e.nom)),mk=p&&p.st&&p.st!=="sui"?PST[p.st]:null;
         return h("div",{class:"pr",style:"border-left-color:"+(FC[m.e.f]||"transparent"),oncontextmenu:p?e=>pMenu(e,p):null},
           h("span",{class:"pn"+(p&&p.st==="dem"?" pdem":""),style:mk?"color:"+mk.c:"",title:p?"":"Non trouvé dans la liste des étudiants",text:nm}),
-          h("span",{style:"flex:1"}),
+          h("span",{class:"pfd",style:"background:"+(FC[m.e.f]||"#777"),text:m.e.f||"?"}),
           p&&p.cp?h("span",{class:"pc cp",title:"Contrat probatoire",text:"CP"}):null,
           p&&p.r.includes("Délégué")?h("span",{class:"pc d",text:"Délégué"}):null,
+          p&&p.r.includes("Délégué transversal")?h("span",{class:"pc cr",text:"Délégué transversal"}):null,
           m.com?h("span",{class:"pc cm",title:m.e.roles.join(" · "),text:"Com rep"}):null,
           m.e.roles.filter(r=>!/^com/i.test(r)).map(r=>h("span",{class:"pmu",text:r})),
-          h("span",{class:"pc",style:"background:"+(FC[m.e.f]||"#777"),text:m.e.f||"?"}))})))}
+          null)})))}
   if(sec.lastChild.children.length)bd.append(sec)}
 function rPromos(b){b.textContent="";pAuto();
   let kindF="eleves";
@@ -1280,7 +1308,7 @@ function rPromos(b){b.textContent="";pAuto();
       for(const f of(pView==="all"?["*"]:secs)){let L=f==="*"?all.slice():all.filter(p=>p.f===f);
         if(s)L=L.filter(p=>(p.d+" "+p.m).toLowerCase().includes(s));
         if(s&&!L.length)continue;if(f==="GD/PROG"&&!L.length)continue;shown++;
-        L.sort((a,c)=>(act(a)?0:1)-(act(c)?0:1)||(f==="*"?0:c.r.length-a.r.length)||a.k.localeCompare(c.k));
+        L.sort((a,c)=>(act(a)?0:1)-(act(c)?0:1)||(f==="*"?0:c.r.filter(x=>x!=="Com rep").length-a.r.filter(x=>x!=="Com rep").length)||a.k.localeCompare(c.k));
         const ms=L.filter(p=>p.m&&act(p)).map(p=>p.m);
         col.append(h("div",{class:"psh"},h("span",{style:"color:"+(FC[f]||"inherit"),text:f==="*"?"Tous les étudiants":f.replace("/"," · ")}),h("span",{class:"pmu",text:String(L.filter(live).length)}),h("span",{style:"flex:1"}),ms.length>1?h("a",{class:"pmail",href:pMailUrl(ms),target:"gmail",title:"Écrire à tout le groupe (les étudiants marqués sont exclus)",text:"✉ Tous"}):null));
         if(!L.length)col.append(h("div",{class:"pem",text:"Personne dans cette classe"}));
@@ -1299,7 +1327,7 @@ function rPromos(b){b.textContent="";pAuto();
     pfeSec(bd,s);
     if(!bd.children.length)bd.append(h("div",{class:"pem",text:"Aucun résultat"}))}
   fill();
-  pSize=()=>{if(!bd.isConnected)return;let y=0,e=bd;while(e&&e!==document.body&&e!==document.documentElement){y+=e.offsetTop;e=e.offsetParent}bd.style.maxHeight=Math.max(260,Math.floor((innerHeight-bd.getBoundingClientRect().top-34)/(Z()||1)))+"px"};
+  pSize=()=>{if(!bd.isConnected)return;let y=0,e=bd;while(e&&e!==document.body&&e!==document.documentElement){y+=e.offsetTop;e=e.offsetParent}bd.style.maxHeight="none"};
   requestAnimationFrame(pSize);setTimeout(pSize,80);
   const W=[...(P.warnE||[]),...(P.warnD||[]),...M.warn];
   const ft=h("div",{class:"pft pmu"});
