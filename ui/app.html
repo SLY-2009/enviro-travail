@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="enviro-ui" content="20261201-2130">
+<meta name="enviro-ui" content="20261201-2210">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enviro Travail</title>
 <style>
@@ -345,7 +345,7 @@ body{background:radial-gradient(1000px 620px at 8% -8%,rgba(247,185,40,.22),tran
 :root[data-theme="light"] #tabs .tb2{background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,255,255,.55));box-shadow:0 1px 4px rgba(120,90,30,.14)}
 #tabs .tb2.on,.btn.on,.btn.on:hover{background:linear-gradient(145deg,#ffd75e,#f0a30f 70%,#e8821c);color:#2a1c00;box-shadow:0 4px 14px rgba(240,163,15,.45),inset 0 1px 0 rgba(255,255,255,.5)}
 button,.btn{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-:root[data-theme="light"] button,:root[data-theme="light"] .btn{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.6))}
+:where(:root[data-theme="light"]) :where(button,.btn){background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.6))}
 button.tb2,.tb2{backdrop-filter:none}
 .pc{background-image:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0));box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .pc.d{background-color:#f5b81e}.pc.cm{background-image:linear-gradient(135deg,#a77bf0,#7a46c4)}.pc.cr{background-image:linear-gradient(135deg,#4cc08a,#2f8d63)}.pc.cp{background-image:linear-gradient(135deg,#f6a23c,#e0701a)}
@@ -355,6 +355,14 @@ input,select,textarea{background:color-mix(in srgb,var(--card) 60%,transparent);
 .alert{background:linear-gradient(135deg,#ef5b4c,#d23b34);box-shadow:0 8px 22px rgba(215,60,50,.35)}
 .ctx button,:root[data-theme] .ctx button{background:transparent!important;backdrop-filter:none;box-shadow:none}
 .ctx,.bgpop,.toast{-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+.sq.odd{background:color-mix(in srgb,var(--tx) 24%,var(--card))}
+:root[data-theme="light"] .sq{background:color-mix(in srgb,var(--tx) 13%,var(--card))}
+:root[data-theme="light"] .sq.odd{background:color-mix(in srgb,var(--tx) 24%,var(--card))}
+.pbd{padding-bottom:48px}.pft{padding-bottom:80px}
+.bgpop{width:272px}.bgpop .sw.g{width:40px;height:28px;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.bgpop .dt{margin:6px 0 2px;font-weight:600}
+.rh.w,:root[data-theme] .rh.w{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;overflow:visible}
+.pr,.pfe .pr{border-left-width:5px;border-radius:0 10px 10px 0}.ev{border-radius:0 8px 8px 0}
 </style></head>
 <body>
 <header id="mb"><b>Enviro Travail</b><nav id="tabs"></nav><span class="sp"></span><button id="bell"></button><button id="rmb" title="Rappels"></button><button id="bgb" title="Couleur du fond">🎨</button><button id="thm"></button><span id="clk"></span></header>
@@ -1356,18 +1364,30 @@ function renderAll(){if(dragging){pendingR=true;return}pendingR=false;document.q
   document.querySelectorAll("#app .card").forEach(c=>{const b=c.querySelector(".wb");if(b&&_sc[c.id])b.scrollTop=_sc[c.id]});if(_wy)window.scrollTo(0,_wy);
   if(fx){const el=$(".hl");if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
     clearTimeout(renderAll.t);renderAll.t=setTimeout(()=>{fx=null;document.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl"))},3000)}}
-let bgC=ld("enviro.bg","");
-function applyBg(){const r=document.documentElement;
+let bgC=ld("enviro.bg",""),bgS=ld("enviro.bgs",null);
+const GRD=[["Ambre","linear-gradient(135deg,#2b1d0e,#7a4a12 55%,#f7b928)",1],["Nuit","linear-gradient(135deg,#0f1224,#1d2b5a 55%,#5b4fc7)",1],["Océan","linear-gradient(135deg,#0b3a53,#1b7a8c 55%,#6fd3c4)",1],["Forêt","linear-gradient(135deg,#10261f,#2f6f58 60%,#b7d9a8)",1],["Aurore","linear-gradient(135deg,#ffe3b3,#ffb199 45%,#c9a7f5)",0],["Ciel","linear-gradient(135deg,#e6f0ff,#bcd7f7 50%,#f6e1c3)",0],["Menthe","linear-gradient(135deg,#eaf7ef,#bfe6d2 55%,#f4efc9)",0],["Rose","linear-gradient(135deg,#fde8ef,#f4b8cf 55%,#c9b6f0)",0]];
+function applyBg(){const r=document.documentElement,bs=document.body.style;
+  if(bgS&&bgS.v){bs.backgroundImage=bgS.v;bs.backgroundSize="cover";bs.backgroundPosition="center";bs.backgroundAttachment="fixed";bs.backgroundRepeat="no-repeat";
+    r.style.setProperty("--bgtx",bgS.dark?"#f4f3ee":"#1c1c1a");if(!bgC)r.style.removeProperty("--bg");else r.style.setProperty("--bg",bgC);return}
+  bs.backgroundImage=bs.backgroundSize=bs.backgroundPosition=bs.backgroundAttachment=bs.backgroundRepeat="";
   if(!bgC||!/^#[0-9a-f]{6}$/i.test(bgC)){r.style.removeProperty("--bg");r.style.removeProperty("--bgtx");return}
   r.style.setProperty("--bg",bgC);const n=parseInt(bgC.slice(1),16),L=(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255;
   r.style.setProperty("--bgtx",L<.5?"#f4f3ee":"#1c1c1a")}
-function setBg(c){bgC=c;sv("enviro.bg",c);applyBg()}
+function setBgS(o){bgS=o;try{sv("enviro.bgs",o)}catch{toast("Image trop lourde pour être enregistrée")}applyBg()}
+function bgImg(f){const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1920/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);
+  const t=document.createElement("canvas");t.width=t.height=16;const tx=t.getContext("2d");tx.drawImage(im,0,0,16,16);let L=0;const d=tx.getImageData(0,0,16,16).data;for(let q=0;q<d.length;q+=4)L+=.299*d[q]+.587*d[q+1]+.114*d[q+2];L/=(d.length/4)*255;
+  let u=c.toDataURL("image/jpeg",.82);const o={v:'url("'+u+'")',dark:L<.5,img:1};try{localStorage.setItem("enviro.bgs",JSON.stringify(o))}catch{toast("Image trop lourde : choisis-en une plus petite");return}
+  delete CFG["enviro.bgs"];bgS=o;applyBg();toast("Image de fond appliquée")};im.onerror=()=>toast("Image illisible");im.src=rd.result};rd.readAsDataURL(f)}
+function setBg(c){bgC=c;sv("enviro.bg",c);if(bgS){bgS=null;sv("enviro.bgs",null)}applyBg()}
 const BGS=["#f1efea","#e8eef5","#eaf2ec","#f5eee6","#efe9f3","#cfd8e3","#2b2d33","#17181c","#2a2218"];
 function closeBg(){const e=document.querySelector(".bgpop");if(e)e.remove()}
 function bgMenu(ev){ev.stopPropagation();if(document.querySelector(".bgpop")){closeBg();return}
   const pop=h("div",{class:"bgpop"},h("div",{class:"dt",text:"Couleur du fond"}));
   BGS.forEach(c=>pop.append(h("button",{class:"sw",title:c,style:"background:"+c,onclick:()=>setBg(c)})));
-  pop.append(h("div",{class:"act"},h("input",{type:"color",value:/^#[0-9a-f]{6}$/i.test(bgC)?bgC:"#f3f2ee",title:"Choisir une autre couleur",oninput:e=>setBg(e.target.value)}),h("button",{class:"btn sm",text:"Par défaut",onclick:()=>setBg("")})));
+  pop.append(h("div",{class:"act"},h("input",{type:"color",value:/^#[0-9a-f]{6}$/i.test(bgC)?bgC:"#f3f2ee",title:"Choisir une autre couleur",oninput:e=>setBg(e.target.value)}),h("button",{class:"btn sm",text:"Par défaut",onclick:()=>{setBg("");setBgS(null)}})));
+  const gp=h("div",{class:"dt",text:"Dégradés et image"}),fi=h("input",{type:"file",accept:"image/*",style:"display:none",onchange:e=>{const f=e.target.files[0];if(f)bgImg(f);e.target.value=""}});
+  pop.append(gp,fi);GRD.forEach(g=>pop.append(h("button",{class:"sw g",title:g[0],style:"background:"+g[1],onclick:()=>setBgS({v:g[1],dark:!!g[2]})})));
+  pop.append(h("div",{class:"act"},h("button",{class:"btn sm",text:"🖼 Mon image…",title:"Choisir une image comme fond",onclick:()=>fi.click()}),bgS?h("button",{class:"btn sm",text:"Retirer",onclick:()=>{setBgS(null);closeBg()}}):null));
   document.body.append(pop);
   setTimeout(()=>document.addEventListener("click",function f(e){if(!e.target.closest(".bgpop")){closeBg();document.removeEventListener("click",f)}}),0)}
 let zoomT=ld("enviro.zoomT",{});const zoomFor=t=>typeof zoomT[t]==="number"?zoomT[t]:ld("enviro.zoom",1);let zoomF=zoomFor(tab);
