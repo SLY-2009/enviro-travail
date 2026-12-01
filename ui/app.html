@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="enviro-ui" content="20261201-1630">
+<meta name="enviro-ui" content="20261201-1700">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enviro Travail</title>
 <style>
@@ -278,6 +278,10 @@ a.dk{display:block;text-decoration:none}
 .ptr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 .pn2{display:inline-flex;align-items:center;gap:2px}
 .pft{margin-top:14px}.pft details{margin-top:6px}.pft summary{cursor:pointer}
+.pc.cp{background:var(--p2)}.pdem{text-decoration:line-through}.pmk{opacity:.85}
+.ppick{position:fixed;z-index:10001;left:50%;top:14%;transform:translateX(-50%);width:min(460px,92vw);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.ppick input{width:100%;box-sizing:border-box;margin:8px 0;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:inherit;font:inherit}
+.ppl{display:flex;flex-direction:column;gap:3px;max-height:48vh;overflow:auto}.ppl .btn{text-align:left}
 .pdrop{outline:2px dashed var(--ac);outline-offset:-6px}
 .psrc{margin-top:16px;border-top:1px solid var(--bd);padding-top:10px}.psrc summary{cursor:pointer;font-weight:600}
 .psc{margin:10px 0;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
@@ -1056,13 +1060,13 @@ const fixM=m=>{const o=String(m||"").trim().toLowerCase().replace(/\s+/g,""),f=o
 function parseEleves(g){let hr=-1;const col={};
   for(let i=0;i<Math.min(g.length,6)&&hr<0;i++){const t=(g[i]||[]).map(v=>String(v==null?"":v).trim()),im=t.findIndex(v=>/mail/i.test(v)&&/artfx/i.test(v));
     if(im>=0){hr=i;col.m=im;col.n=t.findIndex(v=>/^nom$/i.test(v));col.p=t.findIndex(v=>/^pr[eé]nom$/i.test(v));col.u=t.findIndex(v=>/usage/i.test(v));
-      let by=-1;t.forEach((v,j)=>{const m=/^classe\s*(\d{4})/i.exec(v);if(m&&+m[1]>by){by=+m[1];col.c=j}})}}
+      let by=-1,cy=-1;t.forEach((v,j)=>{const m=/^classe\s*(\d{4})/i.exec(v);if(m&&+m[1]>by){by=+m[1];col.c=j}const q=/contrat\s*probatoire\s*(\d{4})/i.exec(v);if(q&&+q[1]>cy){cy=+q[1];col.cp=j}})}}
   if(hr<0||col.c==null||col.n<0)throw new Error("COLS");
   const list=[],warn=[];
-  for(let i=hr+1;i<g.length;i++){const r=g[i]||[],m=/^M([1-5])-(GA|GD|PROG|GD\/PROG)$/.exec(cellS(r,col.c).toUpperCase().replace(/\s+/g,""));if(!m)continue;
+  for(let i=hr+1;i<g.length;i++){const r=g[i]||[];if(r.some((v,j)=>j!==col.m&&/^\s*d[eé]mission/i.test(String(v==null?"":v))))continue;const m=/^M([1-5])-(GA|GD|PROG|GD\/PROG)$/.exec(cellS(r,col.c).toUpperCase().replace(/\s+/g,""));if(!m)continue;
     const nom=cellS(r,col.n).replace(/\s+/g," "),pre0=cellS(r,col.p).replace(/\s+/g," "),pre=(cellS(r,col.u)||pre0).replace(/\s+/g," "),mm=fixM(cellS(r,col.m));
     if(!nom&&!pre)continue;if(mm.fix)warn.push("Adresse corrigée pour "+pre+" "+nom+" : « "+mm.fix+" » devient « "+mm.m+" »");
-    list.push({y:+m[1],f:m[2],nom,pre,pre0,m:mm.m})}
+    list.push({y:+m[1],f:m[2],nom,pre,pre0,m:mm.m,cp:cellS(r,col.cp).toUpperCase()==="OUI"})}
   return{list,warn}}
 function parseDeleg(g){
   const mc=[];for(let i=0;i<Math.min(g.length,4);i++)(g[i]||[]).forEach((v,j)=>{if(/mail/i.test(String(v||""))&&!mc.includes(j))mc.push(j)});
@@ -1078,13 +1082,31 @@ function parseDeleg(g){
       const nf=note&&pFil(note);if(nf&&!sec.f.split("/").includes(nf))warn.push(pDisp(nn)+" est notée « "+note+" » mais figure sur la ligne "+sec.lab);
       if(!deleg.some(q=>q.y===sec.y&&q.f===sec.f&&(q.m||q.n)===(x.m||nn)))deleg.push({n:nn,m:x.m,y:sec.y,f:sec.f,note})})}
   return{deleg,trans,warn}}
-function pMerge(){const P=promos;if(!P)return{L:[],warn:[]};
-  const L=(P.students||[]).map(s=>({d:(s.pre+" "+s.nom).trim(),k:s.nom.toLowerCase(),m:s.m,y:s.y,f:s.f,r:[],t1:pTok(s.nom+" "+s.pre),t2:pTok(s.nom+" "+(s.pre0||s.pre))})),warn=[];
-  for(const d of P.deleg||[]){const tk=pTok(d.n);let s=d.m&&L.find(x=>x.m===d.m)||L.find(x=>x.t1===tk||x.t2===tk);
-    if(s){if(!s.r.includes("Délégué"))s.r.push("Délégué")}
-    else{L.push({d:pDisp(d.n),k:d.n.toLowerCase(),m:d.m,y:d.y,f:d.f,r:["Délégué"],extra:true,note:d.note});
-      if(P.students&&P.students.length)warn.push(pDisp(d.n)+" (délégué·e M"+d.y+" "+d.f+") n’est pas dans la liste des étudiants GA/GD/PROG")}}
+const PST={dem:{l:"Démission",c:"#b3261e",i:"🔴"},ces:{l:"Césure",c:"#2f6fb0",i:"🔵"},arr:{l:"Arrêt de scolarité",c:"#7a7a75",i:"⚪"},sui:{l:"À suivre",c:"#d97d0f",i:"🟠"},dbl:{l:"Doublon (masquer)",c:"#999",i:"🚫"}};
+const pLs=(k)=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch{return{}}},pSv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let pShowHid=false;
+function pMerge(){const P=promos;if(!P)return{L:[],warn:[]};const MK=pLs("enviro.pmarks"),AL=pLs("enviro.palias");
+  const L=(P.students||[]).map(s=>{const t1=pTok(s.nom+" "+s.pre),key=s.m||"n:"+t1;return{d:(s.pre+" "+s.nom).trim(),k:s.nom.toLowerCase(),m:s.m,y:s.y,f:s.f,r:[],cp:!!s.cp,key,st:MK[key]||null,t1,t2:pTok(s.nom+" "+(s.pre0||s.pre))}}),warn=[];
+  for(const d of P.deleg||[]){const tk=pTok(d.n);let s=d.m&&L.find(x=>x.m===d.m)||L.find(x=>x.t1===tk||x.t2===tk)||(AL[tk]&&L.find(x=>x.key===AL[tk]));
+    if(s){if(!s.r.includes("Délégué"))s.r.push("Délégué");if(AL[tk]===s.key&&!(d.m&&s.m===d.m))s.al={tk,n:pDisp(d.n)}}
+    else{L.push({d:pDisp(d.n),k:d.n.toLowerCase(),m:d.m,y:d.y,f:d.f,r:["Délégué"],extra:true,note:d.note,key:"d:"+tk,tk,st:MK["d:"+tk]||null});
+      if(P.students&&P.students.length)warn.push(pDisp(d.n)+" (délégué·e M"+d.y+" "+d.f+") n’est pas dans la liste des étudiants : clic droit sur son nom si c’est un étudiant renommé")}}
   return{L,warn}}
+function pMark(p,st){const MK=pLs("enviro.pmarks");if(st)MK[p.key]=st;else delete MK[p.key];pSv("enviro.pmarks",MK);toast(st?p.d+" : "+PST[st].l:"Marquage retiré pour "+p.d);renderAll()}
+function pPick(p){document.querySelectorAll(".ppick").forEach(x=>x.remove());const stud=pMerge().L.filter(x=>!x.extra&&x.y===p.y);let q="";
+  const list=h("div",{class:"ppl"}),box=h("div",{class:"ppick"},h("div",{class:"pch"},h("b",{text:"C’est le même étudiant que…"}),h("span",{style:"flex:1"}),h("button",{class:"btn sm",text:"×",onclick:()=>box.remove()})),
+    h("div",{class:"pmu",text:"« "+p.d+" » (fichier des délégués) correspond à quel étudiant de M"+p.y+" ?"}));
+  const fl=()=>{list.textContent="";const s=q.trim().toLowerCase();stud.filter(x=>!s||x.d.toLowerCase().includes(s)).slice(0,40).forEach(x=>list.append(h("button",{class:"btn",text:x.d+"  ·  "+x.f,onclick:()=>{const AL=pLs("enviro.palias");AL[p.tk]=x.key;pSv("enviro.palias",AL);box.remove();toast(p.d+" = "+x.d);renderAll()}})))};
+  box.append(h("input",{type:"search",placeholder:"Chercher dans la liste des étudiants…",oninput:e=>{q=e.target.value;fl()}}),list);fl();document.body.append(box);box.querySelector("input").focus();
+  const off=ev=>{if(ev.type==="keydown"?ev.key==="Escape":!box.contains(ev.target)){box.remove();document.removeEventListener("pointerdown",off,true);document.removeEventListener("keydown",off,true)}};
+  setTimeout(()=>{document.addEventListener("pointerdown",off,true);document.addEventListener("keydown",off,true)},0)}
+function pMenu(e,p){e.preventDefault();const it=[{l:"Marquer l’étudiant :"}].slice(1);
+  for(const k of Object.keys(PST))it.push({l:(p.st===k?"✓ ":"")+PST[k].i+"  "+PST[k].l,f:()=>pMark(p,p.st===k?null:k)});
+  if(p.st)it.push({l:"Retirer le marquage",f:()=>pMark(p,null)});
+  if(p.extra)it.push({l:"🔗  C’est le même étudiant que…",f:()=>pPick(p)});
+  if(p.al)it.push({l:"Délier de « "+p.al.n+" » (fichier des délégués)",f:()=>{const AL=pLs("enviro.palias");delete AL[p.al.tk];pSv("enviro.palias",AL);renderAll()}});
+  if(p.m)it.push({l:"Copier l’adresse mail",f:()=>copyTxt(p.m,"Adresse copiée : "+p.m)});
+  ctxMenu(e,it)}
 function pApply(kind,g,info){let d=Object.assign({students:[],deleg:[],trans:[],warnE:[],warnD:[],meta:{}},promos||{});d.meta=Object.assign({},d.meta);let n;
   if(kind==="eleves"){const r=parseEleves(g);d.students=r.list;d.warnE=r.warn;n=r.list.length}
   else{const r=parseDeleg(g);d.deleg=r.deleg;d.trans=r.trans;d.warnD=r.warn;n=r.deleg.length+r.trans.length}
@@ -1138,7 +1160,7 @@ function rPromos(b){b.textContent="";pAuto();
     card("deleg","Délégués de classe","Feuille des représentants : les délégués sont repérés dans la liste des étudiants par leur adresse mail. La ligne « Transversal com rep » est lue aussi."),
     h("div",{class:"pmu",text:"Les données lues restent sur cet ordinateur : elles ne sont ni publiées ni envoyées ailleurs. Seuls le nom, le prénom d’usage, l’adresse Artfx et la classe sont conservés."}),
     h("div",{class:"psr"},h("button",{class:"btn sm"+(pDel?" danger":""),text:pDel?"Confirmer l’effacement ?":"Effacer les données de cet ordinateur",onclick:()=>{if(!pDel){pDel=true;renderAll();setTimeout(()=>{if(pDel){pDel=false;if(tab==="promos")renderAll()}},4000);return}pDel=false;pSave(null);renderAll()}})));
-  const force=!hasData||!(pSrc.eleves.url||"").trim()||!(pSrc.deleg.url||"").trim()||Object.values(P.meta||{}).some(m=>m&&m.err),showSrc=pOpen||force;
+  const pLsHid=()=>{const n=M0().filter(p=>p.st==="dbl").length;return n?h("button",{class:"btn sm"+(pShowHid?" on":""),text:"🚫 "+n+" masqué"+(n>1?"s":""),title:"Afficher ou cacher les doublons masqués",onclick:()=>{pShowHid=!pShowHid;renderAll()}}):null},M0=()=>pMerge().L;const force=!hasData||!(pSrc.eleves.url||"").trim()||!(pSrc.deleg.url||"").trim()||Object.values(P.meta||{}).some(m=>m&&m.err),showSrc=pOpen||force;
   b.ondragover=e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes("Files")){e.preventDefault();b.classList.add("pdrop")}};
   b.ondragleave=e=>{if(!b.contains(e.relatedTarget))b.classList.remove("pdrop")};
   b.ondrop=e=>{e.preventDefault();b.classList.remove("pdrop");const f=e.dataTransfer.files[0];if(f)impFile(f.name.toLowerCase().includes("repr")||f.name.toLowerCase().includes("rep")?"deleg":"eleves",f)};
@@ -1147,36 +1169,39 @@ function rPromos(b){b.textContent="";pAuto();
   const ys=[...new Set([2,3,4,5,...(P.students||[]).map(p=>p.y),...(P.deleg||[]).map(p=>p.y)])].sort((a,c)=>a-c),bar=h("div",{class:"pbar"}),seg=h("div",{class:"seg"});
   for(const[k,l]of[["all","Toutes"],...ys.map(y=>[String(y),"M"+y])])seg.append(h("button",{class:pYear===k?"on":"",text:l,onclick:()=>{pYear=k;sv("enviro.pyear",k);renderAll()}}));
   const q=h("input",{type:"search",placeholder:"Chercher un nom ou une adresse…",value:pQ,oninput:e=>{pQ=e.target.value;fill()}});
-  bar.append(seg,q,h("span",{style:"flex:1"}),h("button",{class:"btn sm"+(showSrc?" on":""),text:"⚙ Sources",title:force?"À compléter ou à corriger":"Afficher ou masquer les liens des Google Sheets",onclick:()=>{if(force)return;pOpen=!pOpen;renderAll()}}),h("button",{class:"btn sm",text:"↻ Actualiser",title:"Relire les Google Sheets",onclick:()=>{["eleves","deleg"].forEach(k=>{if((pSrc[k].url||"").trim())pLoad(k)})}}));
-  b.append(bar);
+  bar.append(seg,q,h("span",{style:"flex:1"}),h("button",{class:"btn sm"+(showSrc?" on":""),text:"⚙ Sources",title:force?"À compléter ou à corriger":"Afficher ou masquer les liens des Google Sheets",onclick:()=>{if(force)return;pOpen=!pOpen;renderAll();if(pOpen)window.scrollTo(0,0)}}),pLsHid(),h("button",{class:"btn sm",text:"↻ Actualiser",title:"Relire les Google Sheets",onclick:()=>{["eleves","deleg"].forEach(k=>{if((pSrc[k].url||"").trim())pLoad(k)})}}));
+  b.append(bar);if(showSrc)b.append(src);
   if(P.trans&&P.trans.length)b.append(h("div",{class:"ptr"},h("span",{text:"📣"}),h("b",{text:"Com rep transversale"}),
     ...P.trans.map(t=>h("span",{class:"pn2"},h("span",{text:pDisp(t.n)}),t.m?h("a",{class:"pmail",href:pMailUrl([t.m]),target:"gmail",title:"Écrire à "+t.m,text:"✉"}):null,t.m?h("button",{class:"pmail",title:"Copier l’adresse",text:"⧉",onclick:()=>copyTxt(t.m,"Adresse copiée")}):null))));
-  const bd=h("div",{class:"pbd"});b.append(bd);const M=pMerge();
-  function fill(){bd.textContent="";const s=pQ.trim().toLowerCase();
+  const bd=h("div",{class:"pbd"});b.append(bd);const M=pMerge(),nHid=M.L.filter(p=>p.st==="dbl").length;
+  function fill(){bd.textContent="";const s=pQ.trim().toLowerCase(),act=p=>!p.st||p.st==="sui";
     for(const y of ys){if(pYear!=="all"&&String(y)!==pYear)continue;
-      const all=M.L.filter(p=>p.y===y),secs=["GA","GD","PROG",...(all.some(p=>p.f==="GD/PROG")?["GD/PROG"]:[])],col=h("section",{class:"pcol"}),dl=all.filter(p=>p.r.includes("Délégué")&&p.m).map(p=>p.m),ne=all.filter(p=>!p.extra).length;
+      const all=M.L.filter(p=>p.y===y&&(pShowHid||p.st!=="dbl")),secs=["GA","GD","PROG",...(all.some(p=>p.f==="GD/PROG")?["GD/PROG"]:[])],col=h("section",{class:"pcol"}),dl=all.filter(p=>p.r.includes("Délégué")&&p.m&&act(p)).map(p=>p.m),ne=all.filter(p=>!p.extra&&(!p.st||p.st==="sui"||p.st==="ces"||p.st==="arr")).length;
       col.append(h("div",{class:"pch"},h("b",{text:"M"+y+" · Game"}),h("span",{class:"pmu",text:ne+(ne>1?" étudiants":" étudiant")}),h("span",{style:"flex:1"}),
         dl.length?h("a",{class:"btn sm",href:pMailUrl(dl),target:"gmail",title:"Écrire à tous les délégués de M"+y,text:"✉ Délégués"}):null));
       let shown=0;
       for(const f of secs){let L=all.filter(p=>p.f===f);
         if(s)L=L.filter(p=>(p.d+" "+p.m).toLowerCase().includes(s));
         if(s&&!L.length)continue;if(f==="GD/PROG"&&!L.length)continue;shown++;
-        L.sort((a,c)=>(c.r.length-a.r.length)||a.k.localeCompare(c.k));
-        const ms=L.filter(p=>p.m).map(p=>p.m);
-        col.append(h("div",{class:"psh"},h("span",{text:f.replace("/"," · ")}),h("span",{class:"pmu",text:String(L.length)}),h("span",{style:"flex:1"}),ms.length>1?h("a",{class:"pmail",href:pMailUrl(ms),target:"gmail",title:"Écrire à tout le groupe",text:"✉ Tous"}):null));
+        L.sort((a,c)=>(act(a)?0:1)-(act(c)?0:1)||(c.r.length-a.r.length)||a.k.localeCompare(c.k));
+        const ms=L.filter(p=>p.m&&act(p)).map(p=>p.m);
+        col.append(h("div",{class:"psh"},h("span",{text:f.replace("/"," · ")}),h("span",{class:"pmu",text:String(L.length)}),h("span",{style:"flex:1"}),ms.length>1?h("a",{class:"pmail",href:pMailUrl(ms),target:"gmail",title:"Écrire à tout le groupe (les étudiants marqués sont exclus)",text:"✉ Tous"}):null));
         if(!L.length)col.append(h("div",{class:"pem",text:"Personne dans cette classe"}));
-        for(const p of L)col.append(h("div",{class:"pr"},
-          h("span",{class:"pn",title:p.m?"Cliquer pour copier "+p.m:"Pas d’adresse dans le fichier",onclick:()=>p.m&&copyTxt(p.m,"Adresse copiée : "+p.m),text:p.d}),
+        for(const p of L){const S=p.st?PST[p.st]:null;
+          col.append(h("div",{class:"pr"+(p.st&&p.st!=="sui"?" pmk":""),oncontextmenu:e=>pMenu(e,p)},
+          h("span",{class:"pn"+(p.st==="dem"?" pdem":""),style:S&&p.st!=="sui"?"color:"+S.c:"",title:(p.al?"Nom dans le fichier des délégués : "+p.al.n+"\n":"")+(p.m?"Cliquer pour copier "+p.m+" · clic droit : marquer":"Pas d’adresse dans le fichier · clic droit : marquer"),onclick:()=>p.m&&copyTxt(p.m,"Adresse copiée : "+p.m),text:p.d}),
+          p.cp?h("span",{class:"pc cp",title:"Contrat probatoire",text:"CP"}):null,
           p.r.includes("Délégué")?h("span",{class:"pc d",text:"Délégué"}):null,
-          p.extra?h("span",{class:"pmu",title:"Cette personne figure dans le fichier des délégués mais pas dans la liste des étudiants",text:"hors liste"}):null,
-          p.m?h("a",{class:"pmail",href:pMailUrl([p.m]),target:"gmail",title:"Écrire à "+p.m,text:"✉"}):h("span",{class:"pmail",style:"opacity:.3",title:"Pas d’adresse",text:"✉"})))}
+          S?h("span",{class:"pc",style:"background:"+S.c,title:"Marquage local (clic droit pour changer)",text:S.l}):null,
+          p.extra?h("span",{class:"pmu",title:"Cette personne figure dans le fichier des délégués mais pas dans la liste des étudiants. Clic droit : « C’est le même étudiant que… »",text:"hors liste"}):null,
+          p.m?h("a",{class:"pmail",href:pMailUrl([p.m]),target:"gmail",title:"Écrire à "+p.m,text:"✉"}):h("span",{class:"pmail",style:"opacity:.3",title:"Pas d’adresse",text:"✉"})))}}
       if(s&&!shown)continue;bd.append(col)}
     if(!bd.children.length)bd.append(h("div",{class:"pem",text:"Aucun résultat"}))}
   fill();
   const W=[...(P.warnE||[]),...(P.warnD||[]),...M.warn];
   const ft=h("div",{class:"pft pmu"});
   if(W.length){const d=h("details",{},h("summary",{text:W.length+" point"+(W.length>1?"s":"")+" à vérifier dans les fichiers"}));W.forEach(w=>d.append(h("div",{text:"• "+w})));ft.append(d)}
-  b.append(ft);if(showSrc)b.append(src)}
+  b.append(ft)}
 
 function renderAll(){if(dragging){pendingR=true;return}pendingR=false;document.querySelectorAll(".gh-drag").forEach(x=>x.remove());const ae=document.activeElement;if(ae&&ae.matches&&ae.matches("#app .add input,#app textarea,#app input.ed")&&ae.value)return;const app=$("#app");const _sc={};document.querySelectorAll("#app .card").forEach(c=>{const b=c.querySelector(".wb");if(b&&b.scrollTop)_sc[c.id]=b.scrollTop});const _wy=window.scrollY;app.textContent="";
   const T=TABS.find(t=>t.id===tab);
