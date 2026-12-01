@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="enviro-ui" content="20261201-1530">
+<meta name="enviro-ui" content="20261201-1630">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enviro Travail</title>
 <style>
@@ -590,7 +590,7 @@ let CFG={},dbRef=null,dbT=null;
 const ld=(k,d)=>{if(k in CFG)return CFG[k]===undefined?d:CFG[k];try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}};
 const sv=(k,v)=>{CFG[k]=v;if(!inUndo&&k==="enviro.tasks")histPush();try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(dbRef){clearTimeout(dbT);dbT=setTimeout(saveCfg,900)}};
 function saveCfg(){if(!dbRef)return;try{dbRef.set({cfg:JSON.stringify(CFG),ts:Date.now()}).catch(()=>{})}catch{}}
-function applyCfg(){topO=ld("enviro.top",[]);cats=ld("enviro.cats",[]);tasks=ld("enviro.tasks",[]);colS=ld("enviro.col",{});migTasks();migCats();HIST=[hSnap2()];REDO=[];imp=ld("enviro.imp",{});mo=ld("enviro.mo",{rep:[],lire:[]});mg=ld("enviro.mg","inbox");tab=ld("enviro.tab","home");if(!TABS.some(t=>t.id===tab))tab="home";ag=ld("enviro.ag2","grid");gv=ld("enviro.gv","week");HL=ld("enviro.hl4",null);thm=ld("enviro.thm","auto");zoomF=ld("enviro.zoom",1);applyZoom();bgC=ld("enviro.bg","");applyBg();notif=ld("enviro.notif",false);setTheme(thm);bell();renderAll()}
+function applyCfg(){topO=ld("enviro.top",[]);cats=ld("enviro.cats",[]);tasks=ld("enviro.tasks",[]);colS=ld("enviro.col",{});migTasks();migCats();HIST=[hSnap2()];REDO=[];imp=ld("enviro.imp",{});mo=ld("enviro.mo",{rep:[],lire:[]});mg=ld("enviro.mg","inbox");tab=ld("enviro.tab","home");if(!TABS.some(t=>t.id===tab))tab="home";ag=ld("enviro.ag2","grid");gv=ld("enviro.gv","week");HL=ld("enviro.hl4",null);thm=ld("enviro.thm","auto");zoomT=ld("enviro.zoomT",{});zoomF=zoomFor(tab);applyZoom();bgC=ld("enviro.bg","");applyBg();notif=ld("enviro.notif",false);setTheme(thm);bell();renderAll()}
 async function loadCfg(){try{
   if(!window.claude)return;
   const[db,u]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);if(!db||!u)return;
@@ -631,8 +631,8 @@ const lnk=(t,u,g)=>h("a",{class:"btn",href:u,target:g,text:t});
 if(!TABS.some(t=>t.id===tab))tab="home";
 const unread=()=>mails.filter(t=>{const m=(t.messages||[]).slice(-1)[0]||{};return(m.labelIds||[]).includes("UNREAD")});
 const snapN=()=>({tab,ag,ot,gd,y:window.scrollY});
-function go(id){if(id===tab)return;nav.push(snapN());if(nav.length>40)nav.shift();tab=id;fx=null;sv("enviro.tab",id);window.scrollTo(0,0);renderAll()}
-function back(){const p=nav.pop();if(!p)return;tab=p.tab;ag=p.ag;gd=p.gd||gd;fx=null;sv("enviro.tab",tab);renderAll();window.scrollTo(0,p.y)}
+function go(id){if(id===tab)return;nav.push(snapN());if(nav.length>40)nav.shift();tab=id;fx=null;sv("enviro.tab",id);tabZoom();window.scrollTo(0,0);renderAll()}
+function back(){const p=nav.pop();if(!p)return;tab=p.tab;ag=p.ag;gd=p.gd||gd;fx=null;sv("enviro.tab",tab);tabZoom();renderAll();window.scrollTo(0,p.y)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"")){if(pn)closePane();else if(nav.length)back()}});
 function clock(){const d=new Date(),v=(document.querySelector('meta[name="enviro-ui"]')||{}).content;$("#clk").textContent=cap(fDay.format(d))+"  "+fHr.format(d)+(v?"  ·  interface "+v:"")}
 function refreshAll(){if(!mcp)return;if(window.importTasks)window.importTasks();pull("cal");pull("rep");pull("lire");pull("star");pullRange(true)}
@@ -1109,7 +1109,7 @@ async function pLoad(kind,silent){const S=pSrc[kind];if(pBusy[kind])return;const
   try{if(!mcp)throw new Error("Pas connecté");
     const r=await mcp.callTool("Google Sheets","read_sheet",{id,tab:(S.tab||"").trim(),gid}),p=r.payload||{};
     pApply(kind,p.values||[],{tab:p.tab});if(!silent)toast("Lu : "+(p.title||"Sheet")+" · onglet « "+(p.tab||"")+" »")}
-  catch(e){pMeta(kind,{err:pErrTxt(e)})}
+  catch(e){const raw=String((e&&e.message)||e||"").replace(/\s+/g," ").slice(0,260);pMeta(kind,{err:pErrTxt(e)+" [Détail technique : "+raw+"]"})}
   pBusy[kind]=0;if(tab==="promos")renderAll()}
 function pAuto(){if(!mcp)return;for(const k of["eleves","deleg"]){const S=pSrc[k],M=(promos&&promos.meta&&promos.meta[k])||{};if((S.url||"").trim()&&!pBusy[k]&&!M.err&&Date.now()-(M.at||0)>6*36e5)pLoad(k,true)}}
 async function impFile(kind,f){try{
@@ -1210,10 +1210,11 @@ function bgMenu(ev){ev.stopPropagation();if(document.querySelector(".bgpop")){cl
   pop.append(h("div",{class:"act"},h("input",{type:"color",value:/^#[0-9a-f]{6}$/i.test(bgC)?bgC:"#f3f2ee",title:"Choisir une autre couleur",oninput:e=>setBg(e.target.value)}),h("button",{class:"btn sm",text:"Par défaut",onclick:()=>setBg("")})));
   document.body.append(pop);
   setTimeout(()=>document.addEventListener("click",function f(e){if(!e.target.closest(".bgpop")){closeBg();document.removeEventListener("click",f)}}),0)}
-let zoomF=ld("enviro.zoom",1);
+let zoomT=ld("enviro.zoomT",{});const zoomFor=t=>typeof zoomT[t]==="number"?zoomT[t]:ld("enviro.zoom",1);let zoomF=zoomFor(tab);
 const Z=()=>zoomF||1;
 function applyZoom(){const r=document.documentElement;r.style.zoom=zoomF===1?"":String(zoomF);r.style.setProperty("--z",String(zoomF))}
-function setZoom(z){z=Math.min(2,Math.max(.5,Math.round(z*100)/100));if(Math.abs(z-1)<.04)z=1;if(z===zoomF)return;zoomF=z;applyZoom();sv("enviro.zoom",z);toast("Zoom "+Math.round(z*100)+" %  (Ctrl + 0 pour revenir à 100 %)")}
+function setZoom(z){z=Math.min(2,Math.max(.5,Math.round(z*100)/100));if(Math.abs(z-1)<.04)z=1;if(z===zoomF)return;zoomF=z;zoomT=Object.assign({},zoomT,{[tab]:z});applyZoom();sv("enviro.zoomT",zoomT);toast("Zoom "+Math.round(z*100)+" % pour cet onglet  (Ctrl + 0 pour revenir à 100 %)")}
+function tabZoom(){const z=zoomFor(tab);if(z!==zoomF){zoomF=z;applyZoom()}}
 window.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();setZoom(zoomF*(e.deltaY<0?1.1:1/1.1))},{passive:false});
 document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey))return;
   if(e.key==="+"||e.key==="="){e.preventDefault();setZoom(zoomF*1.1)}else if(e.key==="-"){e.preventDefault();setZoom(zoomF/1.1)}else if(e.key==="0"){e.preventDefault();setZoom(1)}});
