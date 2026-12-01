@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="enviro-ui" content="20261201-2020">
+<meta name="enviro-ui" content="20261201-2100">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enviro Travail</title>
 <style>
@@ -278,7 +278,7 @@ a.dk{display:block;text-decoration:none}
 .ptr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 .pn2{display:inline-flex;align-items:center;gap:2px}
 .pft{margin-top:14px}.pft details{margin-top:6px}.pft summary{cursor:pointer}
-.pcnt{font-size:11px;font-weight:700}.pr{border-left:3px solid transparent}.pc.cr{background:#3f9d6e}.pc.cp{background:var(--p2)}.pdem{text-decoration:line-through}.pmk{opacity:.85}
+.pcnt{font-size:11px;font-weight:700}.pr{border-left:3px solid transparent}.pc.cr{background:#3f9d6e}.pc.cm{background:#8e5bd0;color:#fff}.pfe{grid-column:1/-1;margin-top:8px}.pfe h3{margin:4px 0 8px;font-size:15px;color:var(--act)}.pfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}.pc.cm{background:#8e5bd0;color:#fff}.pc.cp{background:var(--p2)}.pdem{text-decoration:line-through}.pmk{opacity:.85}
 .ppick{position:fixed;z-index:10001;left:50%;top:14%;transform:translateX(-50%);width:min(460px,92vw);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .ppick input{width:100%;box-sizing:border-box;margin:8px 0;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:inherit;font:inherit}
 .ppl{display:flex;flex-direction:column;gap:3px;max-height:48vh;overflow:auto}.ppl .btn{text-align:left}
@@ -1068,7 +1068,7 @@ window.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)retur
 /* ---------- Promos : étudiants GA / GD / PROG + délégués (données locales uniquement) ---------- */
 const PRK="enviro.promos",PRS="enviro.psrc";
 let promos=(()=>{try{const d=JSON.parse(localStorage.getItem(PRK)||"null");return d&&d.students?d:null}catch{return null}})(),
-  pSrc=Object.assign({eleves:{url:"",tab:"INSCRITS"},deleg:{url:"",tab:""}},ld(PRS,{})),pYear=ld("enviro.pyear","all"),pView=ld("enviro.pview","sec"),pQ="",pDel=false,pBusy={},pOpen=false;
+  pSrc=Object.assign({eleves:{url:"",tab:"INSCRITS"},deleg:{url:"",tab:""},pfe:{url:"",tab:"PFE 2027 GAME"}},ld(PRS,{})),pYear=ld("enviro.pyear","all"),pView=ld("enviro.pview","sec"),pQ="",pDel=false,pBusy={},pOpen=false;
 function pSave(d){promos=d;try{if(d)localStorage.setItem(PRK,JSON.stringify(d));else localStorage.removeItem(PRK)}catch{toast("Impossible d’enregistrer la liste sur cet ordinateur")}}
 const pSaveSrc=()=>sv(PRS,pSrc);
 async function unzip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
@@ -1137,6 +1137,14 @@ function parseDeleg(g){
       const nf=note&&pFil(note);if(nf&&!sec.f.split("/").includes(nf))warn.push(pDisp(nn)+" est notée « "+note+" » mais figure sur la ligne "+sec.lab);
       if(!deleg.some(q=>q.y===sec.y&&q.f===sec.f&&(q.m||q.n)===(x.m||nn)))deleg.push({n:nn,m:x.m,y:sec.y,f:sec.f,note})})}
   return{deleg,trans,warn}}
+function parsePfe(g){
+  let hr=-1;for(let i=0;i<Math.min(g.length,8);i++){const r=(g[i]||[]).map(v=>String(v||"").trim().toUpperCase());if(r.includes("PROJECTS")&&r.includes("NOM")){hr=i;break}}
+  if(hr<0)return{list:[],warn:["Colonnes PROJECTS et NOM introuvables dans l’onglet des projets PFE."]};
+  const H=(g[hr]||[]).map(v=>String(v||"").trim().toUpperCase()),ix=n=>H.indexOf(n),cP=ix("PROJECTS"),cN=ix("NOM"),cF=ix("PRENOM"),cM=ix("MAIL ARTFX"),cD=ix("DEPARTMENT"),c1=ix("ROLE 1"),c2=ix("ROLE 2"),list=[];let proj="";
+  for(let i=hr+1;i<g.length;i++){const r=g[i]||[],pn=cellS(r,cP);if(pn)proj=pn;
+    const nom=cellS(r,cN),pre=cellS(r,cF),full=cM>=0?cellS(r,cM):"";if(!proj||(!nom&&!pre&&!full))continue;
+    list.push({proj,nom,pre,full,f:pFil(cellS(r,cD)),roles:[cellS(r,c1),cellS(r,c2)].filter(Boolean)})}
+  return{list,warn:[]}}
 const FC={GA:"#b5428c",GD:"#138a9a",PROG:"#5b4fc7","GD/PROG":"#2c8a6b"};
 const PST={dem:{l:"Démission",c:"#b3261e",i:"🔴"},ces:{l:"Césure",c:"#2f6fb0",i:"🔵"},arr:{l:"Arrêt de scolarité",c:"#7a7a75",i:"⚪"},sui:{l:"À suivre",c:"#d97d0f",i:"🟠"},dbl:{l:"Doublon (masquer)",c:"#999",i:"🚫"}};
 const pLs=(k)=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch{return{}}},pSv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -1148,7 +1156,9 @@ function pMerge(){const P=promos;if(!P)return{L:[],warn:[]};const MK=pLs("enviro
     else{L.push({ren:!!NM["d:"+tk],d:NM["d:"+tk]||pDisp(d.n),k:d.n.toLowerCase(),m:d.m,y:d.y,f:d.f,r:["Délégué"],extra:true,note:d.note,key:"d:"+tk,tk,st:MK["d:"+tk]||null});
       if(P.students&&P.students.length)warn.push(pDisp(d.n)+" (délégué·e M"+d.y+" "+d.f+") n’est pas dans la liste des étudiants : clic droit sur son nom si c’est un étudiant renommé")}}
   const tl=[];for(const t of P.trans||[]){const tk=pTok(t.n),s=t.m&&L.find(x=>x.m===t.m)||L.find(x=>x.t1===tk||x.t2===tk);if(s){if(!s.r.includes("Délégué transversal"))s.r.push("Délégué transversal")}else tl.push(t)}
+    const pm=pfeMatch(P.pfe||[],L);for(const m of pm)if(m.s&&m.com&&!m.s.r.includes("Com rep"))m.s.r.push("Com rep");
   return{L,warn,tl}}
+function pfeMatch(F,L){return F.map(e=>{const t=[pTok(e.full),pTok(e.nom+" "+e.pre),pTok(e.pre+" "+e.nom)].filter(Boolean),s=L.find(x=>t.includes(x.t1)||t.includes(x.t2));return{e,s,com:e.roles.some(r=>/^com/i.test(r))}})}
 let pUn=[],pSize=null;
 const pSnap=()=>JSON.stringify({m:pLs("enviro.pmarks"),a:pLs("enviro.palias"),n:pLs("enviro.pnames")});
 function pTx(msg,fn){pUn.push(pSnap());if(pUn.length>40)pUn.shift();fn();toast(msg,{l:"Annuler",f:pUndo});renderAll()}
@@ -1174,8 +1184,9 @@ function pMenu(e,p){e.preventDefault();const it=[];
   if(p.al)it.push({l:"Délier de « "+p.al.n+" » (fichier des délégués)",f:()=>pTx("Lien retiré",()=>{const AL=pLs("enviro.palias"),NM=pLs("enviro.pnames");delete AL[p.al.tk];delete NM[p.key];pSv("enviro.palias",AL);pSv("enviro.pnames",NM)})});
   if(p.m)it.push({l:"Copier l’adresse mail",f:()=>copyTxt(p.m,"Adresse copiée : "+p.m)});
   ctxMenu(e,it)}
-function pApply(kind,g,info){let d=Object.assign({students:[],deleg:[],trans:[],warnE:[],warnD:[],meta:{}},promos||{});d.meta=Object.assign({},d.meta);let n;
+function pApply(kind,g,info){let d=Object.assign({students:[],deleg:[],trans:[],pfe:[],warnE:[],warnD:[],meta:{}},promos||{});d.meta=Object.assign({},d.meta);let n;
   if(kind==="eleves"){const r=parseEleves(g);d.students=r.list;d.warnE=r.warn;n=r.list.length}
+  else if(kind==="pfe"){const r=parsePfe(g);d.pfe=r.list;d.warnP=r.warn;n=r.list.length}
   else{const r=parseDeleg(g);d.deleg=r.deleg;d.trans=r.trans;d.warnD=r.warn;n=r.deleg.length+r.trans.length}
   d.meta[kind]={at:Date.now(),n,file:info.file||"",tab:info.tab||""};pSave(d);return n}
 function pMeta(kind,o){const d=Object.assign({students:[],deleg:[],trans:[],meta:{}},promos||{});d.meta=Object.assign({},d.meta);d.meta[kind]=Object.assign({},d.meta[kind],{err:undefined},o);
@@ -1200,22 +1211,38 @@ async function pLoad(kind,silent){const S=pSrc[kind];if(pBusy[kind])return;const
     pApply(kind,p.values||[],{tab:p.tab});if(!silent)toast("Lu : "+(p.title||"Sheet")+" · onglet « "+(p.tab||"")+" »")}
   catch(e){const raw=String((e&&e.message)||e||"").replace(/\s+/g," ").slice(0,260);pMeta(kind,{err:pErrTxt(e)+" [Détail technique : "+raw+"]"})}
   pBusy[kind]=0;if(tab==="promos")renderAll()}
-function pAuto(){if(!mcp)return;for(const k of["eleves","deleg"]){const S=pSrc[k],M=(promos&&promos.meta&&promos.meta[k])||{};if((S.url||"").trim()&&!pBusy[k]&&!M.err&&Date.now()-(M.at||0)>6*36e5)pLoad(k,true)}}
+function pAuto(){if(!mcp)return;for(const k of["eleves","deleg","pfe"]){const S=pSrc[k],M=(promos&&promos.meta&&promos.meta[k])||{};if((S.url||"").trim()&&!pBusy[k]&&!M.err&&Date.now()-(M.at||0)>6*36e5)pLoad(k,true)}}
 async function impFile(kind,f){try{
   const g=/\.xlsx$/i.test(f.name)?await xlsxGrid(await f.arrayBuffer(),pSrc[kind].tab):csvGrid(await f.text()),n=pApply(kind,g,{file:f.name});
   if(!n){pMeta(kind,{err:"Aucune ligne utile trouvée dans ce fichier."});toast("Aucune ligne utile trouvée dans ce fichier");renderAll();return}
-  toast(n+(kind==="eleves"?" étudiants GA/GD/PROG":" délégués")+" importés");renderAll()
+  toast(n+(kind==="eleves"?" étudiants GA/GD/PROG":kind==="pfe"?" membres de projets":" délégués")+" importés");renderAll()
 }catch(e){console.error(e);pMeta(kind,{err:pErrTxt(e)});toast("Fichier illisible ou colonnes introuvables");renderAll()}}
 function copyTxt(s,msg){const ok=()=>toast(msg||"Copié");
   const fb=()=>{const t=h("textarea",{style:"position:fixed;opacity:0"});t.value=s;document.body.append(t);t.select();try{document.execCommand("copy");ok()}catch{}t.remove()};
   try{navigator.clipboard.writeText(s).then(ok,fb)}catch{fb()}}
 const pMailUrl=l=>composeUrl()+"&to="+encodeURIComponent(l.join(","));
+function pfeSec(bd,s){const P=promos||{},F=P.pfe||[];if(!F.length)return;const M=pMerge(),pm=pfeMatch(F,M.L),pr=[];
+  for(const m of pm){if(/^transversal/i.test(m.e.proj))continue;let g=pr.find(x=>x.n===m.e.proj);if(!g)pr.push(g={n:m.e.proj,l:[]});g.l.push(m)}
+  if(!pr.length)return;const sec=h("section",{class:"pfe"},h("h3",{text:"Projets PFE 2027 · Game"}),h("div",{class:"pfg"}));
+  for(const g of pr){let L=g.l;if(s)L=L.filter(m=>(m.e.full+" "+m.e.nom+" "+m.e.pre).toLowerCase().includes(s));if(s&&!L.length)continue;
+    const nf=f=>L.filter(m=>m.e.f===f).length;
+    sec.lastChild.append(h("div",{class:"pcol"},h("div",{class:"pch"},h("b",{text:g.n}),h("span",{class:"pmu",text:g.l.length+" étudiants"}),...["GA","GD","PROG"].map(f=>nf(f)?h("span",{class:"pcnt",style:"color:"+FC[f],text:f+" "+nf(f)}):null)),
+      ...L.map(m=>{const p=m.s,nm=p?p.d:(m.e.full||(m.e.pre+" "+m.e.nom)),mk=p&&p.st&&p.st!=="sui"?PST[p.st]:null;
+        return h("div",{class:"pr",style:"border-left-color:"+(FC[m.e.f]||"transparent"),oncontextmenu:p?e=>pMenu(e,p):null},
+          h("span",{class:"pn"+(p&&p.st==="dem"?" pdem":""),style:mk?"color:"+mk.c:"",title:p?"":"Non trouvé dans la liste des étudiants",text:nm}),
+          h("span",{style:"flex:1"}),
+          p&&p.cp?h("span",{class:"pc cp",title:"Contrat probatoire",text:"CP"}):null,
+          p&&p.r.includes("Délégué")?h("span",{class:"pc d",text:"Délégué"}):null,
+          m.com?h("span",{class:"pc cm",title:m.e.roles.join(" · "),text:"Com rep"}):null,
+          m.e.roles.filter(r=>!/^com/i.test(r)).map(r=>h("span",{class:"pmu",text:r})),
+          h("span",{class:"pc",style:"background:"+(FC[m.e.f]||"#777"),text:m.e.f||"?"}))})))}
+  if(sec.lastChild.children.length)bd.append(sec)}
 function rPromos(b){b.textContent="";pAuto();
   let kindF="eleves";
   const fi=h("input",{type:"file",accept:".xlsx,.csv,.txt",style:"display:none",onchange:e=>{const f=e.target.files[0];if(f)impFile(kindF,f);e.target.value=""}}),pick=k=>{kindF=k;fi.click()};b.append(fi);
   const P=promos||{students:[],deleg:[],trans:[],meta:{}},hasData=(P.students||[]).length||(P.deleg||[]).length;
   const card=(k,title,help)=>{const S=pSrc[k],M=(P.meta&&P.meta[k])||{};
-    const st=M.err?M.err:M.at?"Lu le "+new Date(M.at).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" · "+M.n+(k==="eleves"?" étudiants GA/GD/PROG":" délégués et com rep")+(M.file?" · fichier « "+M.file+" »":M.tab?" · onglet « "+M.tab+" »":""):"Pas encore lu";
+    const st=M.err?M.err:M.at?"Lu le "+new Date(M.at).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" · "+M.n+(k==="eleves"?" étudiants GA/GD/PROG":k==="pfe"?" membres de projets":" délégués et com rep")+(M.file?" · fichier « "+M.file+" »":M.tab?" · onglet « "+M.tab+" »":""):"Pas encore lu";
     return h("div",{class:"psc"},h("b",{text:title}),h("div",{class:"pmu",text:help}),
       h("div",{class:"psr"},h("input",{class:"purl",type:"url",placeholder:"Lien du Google Sheet  https://docs.google.com/spreadsheets/d/…",value:S.url||"",title:"Copie l’adresse du Google Sheet depuis la barre du navigateur",onchange:e=>{S.url=e.target.value.trim();pSaveSrc()}}),
         h("input",{class:"ptab",placeholder:"Onglet",value:S.tab||"",title:"Nom de l’onglet. Vide : l’onglet du lien (…#gid=), sinon le premier.",onchange:e=>{S.tab=e.target.value.trim();pSaveSrc()}}),
@@ -1225,13 +1252,14 @@ function rPromos(b){b.textContent="";pAuto();
   const src=h("div",{class:"psrc"},h("b",{text:"Sources des données"}),
     card("eleves","Liste des étudiants","Feuille « INSCRITS » : colonnes Nom, Prénom, Prénom d’usage, Adresse mail Artfx et CLASSE 2026-2027. Seules les classes GA, GD et PROG sont gardées."),
     card("deleg","Délégués de classe","Feuille des représentants : les délégués sont repérés dans la liste des étudiants par leur adresse mail. La ligne « Transversal com rep » est lue aussi."),
+    card("pfe","Projets PFE","Onglet « PFE 2027 GAME » du fichier des équipes PFE : projets, départements et ROLE (COMMUNICATION = com représentative)."),
     h("div",{class:"pmu",text:"Les données lues restent sur cet ordinateur : elles ne sont ni publiées ni envoyées ailleurs. Seuls le nom, le prénom d’usage, l’adresse Artfx et la classe sont conservés."}),
     h("div",{class:"psr"},h("button",{class:"btn sm"+(pDel?" danger":""),text:pDel?"Confirmer l’effacement ?":"Effacer les données de cet ordinateur",onclick:()=>{if(!pDel){pDel=true;renderAll();setTimeout(()=>{if(pDel){pDel=false;if(tab==="promos")renderAll()}},4000);return}pDel=false;pSave(null);renderAll()}})));
   const pLsHid=()=>{const n=M0().filter(p=>p.st==="dbl").length;return n?h("button",{class:"btn sm"+(pShowHid?" on":""),text:"🚫 "+n+" masqué"+(n>1?"s":""),title:"Afficher ou cacher les doublons masqués",onclick:()=>{pShowHid=!pShowHid;renderAll()}}):document.createDocumentFragment()},M0=()=>pMerge().L;const force=!hasData||!(pSrc.eleves.url||"").trim()||!(pSrc.deleg.url||"").trim()||Object.values(P.meta||{}).some(m=>m&&m.err),showSrc=pOpen||force;
   b.ondragover=e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes("Files")){e.preventDefault();b.classList.add("pdrop")}};
   b.ondragleave=e=>{if(!b.contains(e.relatedTarget))b.classList.remove("pdrop")};
   b.ondrop=e=>{e.preventDefault();b.classList.remove("pdrop");const f=e.dataTransfer.files[0];if(f)impFile(f.name.toLowerCase().includes("repr")||f.name.toLowerCase().includes("rep")?"deleg":"eleves",f)};
-  if(!hasData){b.append(h("div",{class:"pe"},h("div",{class:"pei",text:"🎓"}),h("h3",{text:"Branche tes deux Google Sheets"}),
+  if(!hasData){b.append(h("div",{class:"pe"},h("div",{class:"pei",text:"🎓"}),h("h3",{text:"Branche tes Google Sheets"}),
     h("p",{class:"pmu",text:"Colle ci-dessous le lien de chaque feuille, puis clique sur « ↻ Lire »."})),src);return}
   const ys=[...new Set([2,3,4,5,...(P.students||[]).map(p=>p.y),...(P.deleg||[]).map(p=>p.y)])].sort((a,c)=>a-c),bar=h("div",{class:"pbar"}),seg=h("div",{class:"seg"});
   for(const[k,l]of[["all","Toutes"],...ys.map(y=>[String(y),"M"+y])])seg.append(h("button",{class:pYear===k?"on":"",text:l,onclick:()=>{pYear=k;sv("enviro.pyear",k);renderAll()}}));
@@ -1262,11 +1290,13 @@ function rPromos(b){b.textContent="";pAuto();
           f==="*"?h("span",{class:"pc",style:"background:"+(FC[p.f]||"#777"),text:p.f}):null,
           p.cp?h("span",{class:"pc cp",title:"Contrat probatoire",text:"CP"}):null,
           p.r.includes("Délégué")?h("span",{class:"pc d",text:"Délégué"}):null,
+          p.r.includes("Com rep")?h("span",{class:"pc cm",title:"Com représentative",text:"Com rep"}):null,
           p.r.includes("Délégué transversal")?h("span",{class:"pc cr",title:"Délégué transversal",text:"Délégué transversal"}):null,
           S?h("span",{class:"pc",style:"background:"+S.c,title:"Marquage local (clic droit pour changer)",text:S.l}):null,
           p.extra?h("span",{class:"pmu",title:"Cette personne figure dans le fichier des délégués mais pas dans la liste des étudiants. Clic droit : « C’est le même étudiant que… »",text:"hors liste"}):null,
           p.m?h("a",{class:"pmail",href:pMailUrl([p.m]),target:"gmail",title:"Écrire à "+p.m,text:"✉"}):h("span",{class:"pmail",style:"opacity:.3",title:"Pas d’adresse",text:"✉"})))}}
       if(s&&!shown)continue;bd.append(col)}
+    pfeSec(bd,s);
     if(!bd.children.length)bd.append(h("div",{class:"pem",text:"Aucun résultat"}))}
   fill();
   pSize=()=>{if(!bd.isConnected)return;let y=0,e=bd;while(e&&e!==document.body&&e!==document.documentElement){y+=e.offsetTop;e=e.offsetParent}bd.style.maxHeight=Math.max(260,Math.floor((innerHeight-bd.getBoundingClientRect().top-34)/(Z()||1)))+"px"};
