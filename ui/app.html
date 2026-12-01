@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="enviro-ui" content="20261201-1800">
+<meta name="enviro-ui" content="20261201-1830">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enviro Travail</title>
 <style>
@@ -263,7 +263,7 @@ a.dk{display:block;text-decoration:none}
 #toast{bottom:calc(100px + env(safe-area-inset-bottom,0px)) !important}
 .pbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 12px}
 .pbar input[type=search]{flex:1;min-width:160px;max-width:300px;padding:5px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:inherit;font:inherit;font-size:13px}
-.pbd{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start}
+.pbd{overflow-y:auto;padding-right:4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start}
 .pcol{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:var(--card)}
 .pch{display:flex;align-items:center;gap:8px;margin-bottom:4px}.pch b{font-size:16px;white-space:nowrap}.pch{flex-wrap:wrap}
 .psh{font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--mu);margin:12px 0 4px;display:flex;align-items:center;gap:6px;text-transform:uppercase;border-bottom:1px solid var(--bd);padding-bottom:3px}
@@ -1022,7 +1022,7 @@ let inUndo=false,HIST=[],REDO=[],histT=0;
 const hSnap2=()=>JSON.stringify({tasks});
 function histPush(){try{const j=hSnap2();if(!HIST.length){HIST.push(j);return}if(HIST[HIST.length-1]===j)return;REDO=[];const n=Date.now();if(n-histT<80&&HIST.length>1)HIST[HIST.length-1]=j;else HIST.push(j);histT=n;if(HIST.length>60)HIST.shift()}catch(e){}}
 function hRestore(j){const p=JSON.parse(j);inUndo=true;tasks=p.tasks;sv("enviro.tasks",tasks);inUndo=false;selT=null;renderAll()}
-function undo(){if(HIST.length<2){toast("Rien à annuler");return}REDO.push(HIST.pop());hRestore(HIST[HIST.length-1]);toast("Modification annulée (Ctrl+Y pour rétablir)")}
+function undo(){if(tab==="promos"){pUndo();return}if(HIST.length<2){toast("Rien à annuler");return}REDO.push(HIST.pop());hRestore(HIST[HIST.length-1]);toast("Modification annulée (Ctrl+Y pour rétablir)")}
 function redo(){if(!REDO.length){toast("Rien à rétablir");return}const j=REDO.pop();HIST.push(j);hRestore(j);toast("Modification rétablie")}
 window.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const t=e.target;if(t&&t.matches&&t.matches("input,textarea,select,[contenteditable]")&&(t.isContentEditable||t.value))return;
   const k=(e.code==="KeyZ"?"z":e.code==="KeyY"?"y":e.key.toLowerCase());if(k==="z"&&!e.shiftKey){e.preventDefault();undo()}else if(k==="y"||(k==="z"&&e.shiftKey)){e.preventDefault();redo()}},true);
@@ -1102,26 +1102,36 @@ const FC={GA:"#b5428c",GD:"#138a9a",PROG:"#5b4fc7","GD/PROG":"#2c8a6b"};
 const PST={dem:{l:"Démission",c:"#b3261e",i:"🔴"},ces:{l:"Césure",c:"#2f6fb0",i:"🔵"},arr:{l:"Arrêt de scolarité",c:"#7a7a75",i:"⚪"},sui:{l:"À suivre",c:"#d97d0f",i:"🟠"},dbl:{l:"Doublon (masquer)",c:"#999",i:"🚫"}};
 const pLs=(k)=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch{return{}}},pSv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let pShowHid=false;
-function pMerge(){const P=promos;if(!P)return{L:[],warn:[]};const MK=pLs("enviro.pmarks"),AL=pLs("enviro.palias");
-  const L=(P.students||[]).map(s=>{const t1=pTok(s.nom+" "+s.pre),key=s.m||"n:"+t1;return{d:(s.pre+" "+s.nom).trim(),k:s.nom.toLowerCase(),m:s.m,y:s.y,f:s.f,r:[],cp:!!s.cp,key,st:MK[key]||null,t1,t2:pTok(s.nom+" "+(s.pre0||s.pre))}}),warn=[];
+function pMerge(){const P=promos;if(!P)return{L:[],warn:[]};const MK=pLs("enviro.pmarks"),AL=pLs("enviro.palias"),NM=pLs("enviro.pnames");
+  const L=(P.students||[]).map(s=>{const t1=pTok(s.nom+" "+s.pre),key=s.m||"n:"+t1;return{ren:!!NM[key],d:(NM[key]||(s.pre+" "+s.nom)).trim(),k:s.nom.toLowerCase(),m:s.m,y:s.y,f:s.f,r:[],cp:!!s.cp,key,st:MK[key]||null,t1,t2:pTok(s.nom+" "+(s.pre0||s.pre))}}),warn=[];
   for(const d of P.deleg||[]){const tk=pTok(d.n);let s=d.m&&L.find(x=>x.m===d.m)||L.find(x=>x.t1===tk||x.t2===tk)||(AL[tk]&&L.find(x=>x.key===AL[tk]));
     if(s){if(!s.r.includes("Délégué"))s.r.push("Délégué");if(AL[tk]===s.key&&!(d.m&&s.m===d.m))s.al={tk,n:pDisp(d.n)}}
-    else{L.push({d:pDisp(d.n),k:d.n.toLowerCase(),m:d.m,y:d.y,f:d.f,r:["Délégué"],extra:true,note:d.note,key:"d:"+tk,tk,st:MK["d:"+tk]||null});
+    else{L.push({ren:!!NM["d:"+tk],d:NM["d:"+tk]||pDisp(d.n),k:d.n.toLowerCase(),m:d.m,y:d.y,f:d.f,r:["Délégué"],extra:true,note:d.note,key:"d:"+tk,tk,st:MK["d:"+tk]||null});
       if(P.students&&P.students.length)warn.push(pDisp(d.n)+" (délégué·e M"+d.y+" "+d.f+") n’est pas dans la liste des étudiants : clic droit sur son nom si c’est un étudiant renommé")}}
   return{L,warn}}
-function pMark(p,st){const MK=pLs("enviro.pmarks");if(st)MK[p.key]=st;else delete MK[p.key];pSv("enviro.pmarks",MK);toast(st?p.d+" : "+PST[st].l:"Marquage retiré pour "+p.d);renderAll()}
-function pPick(p){document.querySelectorAll(".ppick").forEach(x=>x.remove());const stud=pMerge().L.filter(x=>!x.extra&&x.y===p.y);let q="";
-  const list=h("div",{class:"ppl"}),box=h("div",{class:"ppick"},h("div",{class:"pch"},h("b",{text:"C’est le même étudiant que…"}),h("span",{style:"flex:1"}),h("button",{class:"btn sm",text:"×",onclick:()=>box.remove()})),
-    h("div",{class:"pmu",text:"« "+p.d+" » (fichier des délégués) correspond à quel étudiant de M"+p.y+" ?"}));
-  const fl=()=>{list.textContent="";const s=q.trim().toLowerCase();stud.filter(x=>!s||x.d.toLowerCase().includes(s)).slice(0,40).forEach(x=>list.append(h("button",{class:"btn",text:x.d+"  ·  "+x.f,onclick:()=>{const AL=pLs("enviro.palias");AL[p.tk]=x.key;pSv("enviro.palias",AL);box.remove();toast(p.d+" = "+x.d);renderAll()}})))};
-  box.append(h("input",{type:"search",placeholder:"Chercher dans la liste des étudiants…",oninput:e=>{q=e.target.value;fl()}}),list);fl();document.body.append(box);box.querySelector("input").focus();
-  const off=ev=>{if(ev.type==="keydown"?ev.key==="Escape":!box.contains(ev.target)){box.remove();document.removeEventListener("pointerdown",off,true);document.removeEventListener("keydown",off,true)}};
-  setTimeout(()=>{document.addEventListener("pointerdown",off,true);document.addEventListener("keydown",off,true)},0)}
-function pMenu(e,p){e.preventDefault();const it=[{l:"Marquer l’étudiant :"}].slice(1);
+let pUn=[],pSize=null;
+const pSnap=()=>JSON.stringify({m:pLs("enviro.pmarks"),a:pLs("enviro.palias"),n:pLs("enviro.pnames")});
+function pTx(msg,fn){pUn.push(pSnap());if(pUn.length>40)pUn.shift();fn();toast(msg,{l:"Annuler",f:pUndo});renderAll()}
+function pUndo(){if(!pUn.length){toast("Rien à annuler");return}const o=JSON.parse(pUn.pop());pSv("enviro.pmarks",o.m);pSv("enviro.palias",o.a);pSv("enviro.pnames",o.n);toast("Modification annulée");renderAll()}
+window.addEventListener("resize",()=>{if(tab==="promos"&&pSize)pSize()});
+function pMark(p,st){pTx(st?p.d+" : "+PST[st].l:"Marquage retiré pour "+p.d,()=>{const MK=pLs("enviro.pmarks");if(st)MK[p.key]=st;else delete MK[p.key];pSv("enviro.pmarks",MK)})}
+function pPop(title,sub,inner){document.querySelectorAll(".ppick").forEach(x=>x.remove());const box=h("div",{class:"ppick"});box.append(h("div",{class:"pch"},h("b",{text:title}),h("span",{style:"flex:1"}),h("button",{class:"btn sm",text:"×",onclick:()=>box.remove()})));if(sub)box.append(h("div",{class:"pmu",text:sub}));box.append(...inner(box));
+  document.body.append(box);const off=ev=>{if(ev.type==="keydown"?ev.key==="Escape":!box.contains(ev.target)){box.remove();document.removeEventListener("pointerdown",off,true);document.removeEventListener("keydown",off,true)}};
+  setTimeout(()=>{document.addEventListener("pointerdown",off,true);document.addEventListener("keydown",off,true)},0);const i=box.querySelector("input");if(i){i.focus();i.select()}return box}
+function pPick(p){const stud=pMerge().L.filter(x=>!x.extra&&x.y===p.y);let q="";
+  pPop("C’est le même étudiant que…","« "+p.d+" » (fichier des délégués) correspond à quel étudiant de M"+p.y+" ? Le nom « "+p.d+" » sera affiché (tu pourras le changer ensuite).",box=>{
+    const list=h("div",{class:"ppl"}),fl=()=>{list.textContent="";const s=q.trim().toLowerCase();stud.filter(x=>!s||x.d.toLowerCase().includes(s)).slice(0,40).forEach(x=>list.append(h("button",{class:"btn",text:x.d+"  ·  "+x.f,onclick:()=>{box.remove();pTx("Fusionné : « "+x.d+" » s’affiche « "+p.d+" »",()=>{const AL=pLs("enviro.palias"),NM=pLs("enviro.pnames");AL[p.tk]=x.key;NM[x.key]=p.d;pSv("enviro.palias",AL);pSv("enviro.pnames",NM)})}})))};
+    fl();return[h("input",{type:"search",placeholder:"Chercher dans la liste des étudiants…",oninput:e=>{q=e.target.value;fl()}}),list]})}
+function pRename(p){pPop("Nom affiché","Ce nom remplace celui du fichier, sur cet ordinateur uniquement.",box=>{
+  const ok=()=>{const v=inp.value.trim().replace(/\s+/g," ");if(!v)return;box.remove();pTx("Nom modifié : « "+v+" »",()=>{const NM=pLs("enviro.pnames");NM[p.key]=v;pSv("enviro.pnames",NM)})},
+    inp=h("input",{type:"text",value:p.d,onkeydown:e=>{if(e.key==="Enter")ok()}});return[inp,h("div",{class:"psr"},h("button",{class:"btn",text:"Enregistrer",onclick:ok}))]})}
+function pMenu(e,p){e.preventDefault();const it=[];
   for(const k of Object.keys(PST))it.push({l:(p.st===k?"✓ ":"")+PST[k].i+"  "+PST[k].l,f:()=>pMark(p,p.st===k?null:k)});
   if(p.st)it.push({l:"Retirer le marquage",f:()=>pMark(p,null)});
+  it.push({l:"✏️  Changer le nom affiché…",f:()=>pRename(p)});
+  if(p.ren)it.push({l:"↺  Rétablir le nom du fichier",f:()=>pTx("Nom d’origine rétabli",()=>{const NM=pLs("enviro.pnames");delete NM[p.key];pSv("enviro.pnames",NM)})});
   if(p.extra)it.push({l:"🔗  C’est le même étudiant que…",f:()=>pPick(p)});
-  if(p.al)it.push({l:"Délier de « "+p.al.n+" » (fichier des délégués)",f:()=>{const AL=pLs("enviro.palias");delete AL[p.al.tk];pSv("enviro.palias",AL);renderAll()}});
+  if(p.al)it.push({l:"Délier de « "+p.al.n+" » (fichier des délégués)",f:()=>pTx("Lien retiré",()=>{const AL=pLs("enviro.palias"),NM=pLs("enviro.pnames");delete AL[p.al.tk];delete NM[p.key];pSv("enviro.palias",AL);pSv("enviro.pnames",NM)})});
   if(p.m)it.push({l:"Copier l’adresse mail",f:()=>copyTxt(p.m,"Adresse copiée : "+p.m)});
   ctxMenu(e,it)}
 function pApply(kind,g,info){let d=Object.assign({students:[],deleg:[],trans:[],warnE:[],warnD:[],meta:{}},promos||{});d.meta=Object.assign({},d.meta);let n;
@@ -1192,10 +1202,10 @@ function rPromos(b){b.textContent="";pAuto();
   if(P.trans&&P.trans.length)b.append(h("div",{class:"ptr"},h("span",{text:"📣"}),h("b",{text:"Com rep transversale"}),
     ...P.trans.map(t=>h("span",{class:"pn2"},h("span",{text:pDisp(t.n)}),t.m?h("a",{class:"pmail",href:pMailUrl([t.m]),target:"gmail",title:"Écrire à "+t.m,text:"✉"}):null,t.m?h("button",{class:"pmail",title:"Copier l’adresse",text:"⧉",onclick:()=>copyTxt(t.m,"Adresse copiée")}):null))));
   const bd=h("div",{class:"pbd"});b.append(bd);const M=pMerge(),nHid=M.L.filter(p=>p.st==="dbl").length;
-  function fill(){bd.textContent="";const s=pQ.trim().toLowerCase(),act=p=>!p.st||p.st==="sui";
+  function fill(){bd.textContent="";const s=pQ.trim().toLowerCase(),act=p=>!p.st||p.st==="sui",live=p=>!p.extra&&p.st!=="dem"&&p.st!=="arr"&&p.st!=="dbl";
     for(const y of ys){if(pYear!=="all"&&String(y)!==pYear)continue;
-      const all=M.L.filter(p=>p.y===y&&(pShowHid||p.st!=="dbl")),secs=["GA","GD","PROG",...(all.some(p=>p.f==="GD/PROG")?["GD/PROG"]:[])],col=h("section",{class:"pcol"}),dl=all.filter(p=>p.r.includes("Délégué")&&p.m&&act(p)).map(p=>p.m),ne=all.filter(p=>!p.extra&&(!p.st||p.st==="sui"||p.st==="ces"||p.st==="arr")).length;
-      col.append(h("div",{class:"pch"},h("b",{text:"M"+y+" · Game"}),h("span",{class:"pmu",text:ne+(ne>1?" étudiants":" étudiant")}),...["GA","GD","PROG"].map(f=>{const n=all.filter(p=>!p.extra&&p.f===f&&p.st!=="dem"&&p.st!=="dbl").length;return n?h("span",{class:"pcnt",style:"color:"+FC[f],text:f+" "+n}):null}),h("span",{style:"flex:1"}),
+      const all=M.L.filter(p=>p.y===y&&(pShowHid||p.st!=="dbl")),secs=["GA","GD","PROG",...(all.some(p=>p.f==="GD/PROG")?["GD/PROG"]:[])],col=h("section",{class:"pcol"}),dl=all.filter(p=>p.r.includes("Délégué")&&p.m&&act(p)).map(p=>p.m),ne=all.filter(live).length;
+      col.append(h("div",{class:"pch"},h("b",{text:"M"+y+" · Game"}),h("span",{class:"pmu",text:ne+(ne>1?" étudiants":" étudiant")}),...["GA","GD","PROG"].map(f=>{const n=all.filter(p=>live(p)&&p.f===f).length;return n?h("span",{class:"pcnt",style:"color:"+FC[f],text:f+" "+n}):null}),h("span",{style:"flex:1"}),
         dl.length?h("a",{class:"btn sm",href:pMailUrl(dl),target:"gmail",title:"Écrire à tous les délégués de M"+y,text:"✉ Délégués"}):null));
       let shown=0;
       for(const f of(pView==="all"?["*"]:secs)){let L=f==="*"?all.slice():all.filter(p=>p.f===f);
@@ -1203,7 +1213,7 @@ function rPromos(b){b.textContent="";pAuto();
         if(s&&!L.length)continue;if(f==="GD/PROG"&&!L.length)continue;shown++;
         L.sort((a,c)=>(act(a)?0:1)-(act(c)?0:1)||(f==="*"?0:c.r.length-a.r.length)||a.k.localeCompare(c.k));
         const ms=L.filter(p=>p.m&&act(p)).map(p=>p.m);
-        col.append(h("div",{class:"psh"},h("span",{style:"color:"+(FC[f]||"inherit"),text:f==="*"?"Tous les étudiants":f.replace("/"," · ")}),h("span",{class:"pmu",text:String(L.length)}),h("span",{style:"flex:1"}),ms.length>1?h("a",{class:"pmail",href:pMailUrl(ms),target:"gmail",title:"Écrire à tout le groupe (les étudiants marqués sont exclus)",text:"✉ Tous"}):null));
+        col.append(h("div",{class:"psh"},h("span",{style:"color:"+(FC[f]||"inherit"),text:f==="*"?"Tous les étudiants":f.replace("/"," · ")}),h("span",{class:"pmu",text:String(L.filter(live).length)}),h("span",{style:"flex:1"}),ms.length>1?h("a",{class:"pmail",href:pMailUrl(ms),target:"gmail",title:"Écrire à tout le groupe (les étudiants marqués sont exclus)",text:"✉ Tous"}):null));
         if(!L.length)col.append(h("div",{class:"pem",text:"Personne dans cette classe"}));
         for(const p of L){const S=p.st?PST[p.st]:null;
           col.append(h("div",{class:"pr"+(p.st&&p.st!=="sui"?" pmk":""),style:"border-left-color:"+(FC[p.f]||"transparent"),oncontextmenu:e=>pMenu(e,p)},
@@ -1217,6 +1227,8 @@ function rPromos(b){b.textContent="";pAuto();
       if(s&&!shown)continue;bd.append(col)}
     if(!bd.children.length)bd.append(h("div",{class:"pem",text:"Aucun résultat"}))}
   fill();
+  pSize=()=>{if(!bd.isConnected)return;let y=0,e=bd;while(e&&e!==document.body&&e!==document.documentElement){y+=e.offsetTop;e=e.offsetParent}bd.style.maxHeight=Math.max(260,Math.floor(innerHeight/(Z()||1)-y-30))+"px"};
+  requestAnimationFrame(pSize);setTimeout(pSize,80);
   const W=[...(P.warnE||[]),...(P.warnD||[]),...M.warn];
   const ft=h("div",{class:"pft pmu"});
   if(W.length){const d=h("details",{},h("summary",{text:W.length+" point"+(W.length>1?"s":"")+" à vérifier dans les fichiers"}));W.forEach(w=>d.append(h("div",{text:"• "+w})));ft.append(d)}
