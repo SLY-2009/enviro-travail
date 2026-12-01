@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="enviro-ui" content="20261201-1900">
+<meta name="enviro-ui" content="20261201-1930">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enviro Travail</title>
 <style>
@@ -278,7 +278,7 @@ a.dk{display:block;text-decoration:none}
 .ptr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 .pn2{display:inline-flex;align-items:center;gap:2px}
 .pft{margin-top:14px}.pft details{margin-top:6px}.pft summary{cursor:pointer}
-.pcnt{font-size:11px;font-weight:700}.pr{border-left:3px solid transparent}.pc.cp{background:var(--p2)}.pdem{text-decoration:line-through}.pmk{opacity:.85}
+.pcnt{font-size:11px;font-weight:700}.pr{border-left:3px solid transparent}.pc.cr{background:#c2603a}.pc.cp{background:var(--p2)}.pdem{text-decoration:line-through}.pmk{opacity:.85}
 .ppick{position:fixed;z-index:10001;left:50%;top:14%;transform:translateX(-50%);width:min(460px,92vw);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .ppick input{width:100%;box-sizing:border-box;margin:8px 0;padding:6px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:inherit;font:inherit}
 .ppl{display:flex;flex-direction:column;gap:3px;max-height:48vh;overflow:auto}.ppl .btn{text-align:left}
@@ -1109,7 +1109,8 @@ function pMerge(){const P=promos;if(!P)return{L:[],warn:[]};const MK=pLs("enviro
     if(s){if(!s.r.includes("Délégué"))s.r.push("Délégué");if(AL[tk]===s.key&&!(d.m&&s.m===d.m))s.al={tk,n:pDisp(d.n)}}
     else{L.push({ren:!!NM["d:"+tk],d:NM["d:"+tk]||pDisp(d.n),k:d.n.toLowerCase(),m:d.m,y:d.y,f:d.f,r:["Délégué"],extra:true,note:d.note,key:"d:"+tk,tk,st:MK["d:"+tk]||null});
       if(P.students&&P.students.length)warn.push(pDisp(d.n)+" (délégué·e M"+d.y+" "+d.f+") n’est pas dans la liste des étudiants : clic droit sur son nom si c’est un étudiant renommé")}}
-  return{L,warn}}
+  const tl=[];for(const t of P.trans||[]){const tk=pTok(t.n),s=t.m&&L.find(x=>x.m===t.m)||L.find(x=>x.t1===tk||x.t2===tk);if(s){if(!s.r.includes("Com rep"))s.r.push("Com rep")}else tl.push(t)}
+  return{L,warn,tl}}
 let pUn=[],pSize=null;
 const pSnap=()=>JSON.stringify({m:pLs("enviro.pmarks"),a:pLs("enviro.palias"),n:pLs("enviro.pnames")});
 function pTx(msg,fn){pUn.push(pSnap());if(pUn.length>40)pUn.shift();fn();toast(msg,{l:"Annuler",f:pUndo});renderAll()}
@@ -1200,9 +1201,10 @@ function rPromos(b){b.textContent="";pAuto();
   const sv2=h("div",{class:"seg"});for(const[k,l]of[["sec","Par classe"],["all","Liste complète"]])sv2.append(h("button",{class:pView===k?"on":"",text:l,title:k==="all"?"Tous les étudiants de la promo dans une seule liste, par ordre alphabétique":"Séparer GA, GD et PROG",onclick:()=>{pView=k;sv("enviro.pview",k);renderAll()}}));
   bar.append(seg,sv2,q,h("span",{style:"flex:1"}),h("button",{class:"btn sm"+(showSrc?" on":""),text:"⚙ Sources",title:force?"À compléter ou à corriger":"Afficher ou masquer les liens des Google Sheets",onclick:()=>{if(force)return;pOpen=!pOpen;renderAll();if(pOpen)window.scrollTo(0,0)}}),pLsHid(),h("button",{class:"btn sm",text:"↻ Actualiser",title:"Relire les Google Sheets",onclick:()=>{["eleves","deleg"].forEach(k=>{if((pSrc[k].url||"").trim())pLoad(k)})}}));
   b.append(bar);if(showSrc)b.append(src);
-  if(P.trans&&P.trans.length)b.append(h("div",{class:"ptr"},h("span",{text:"📣"}),h("b",{text:"Com rep transversale"}),
-    ...P.trans.map(t=>h("span",{class:"pn2"},h("span",{text:pDisp(t.n)}),t.m?h("a",{class:"pmail",href:pMailUrl([t.m]),target:"gmail",title:"Écrire à "+t.m,text:"✉"}):null,t.m?h("button",{class:"pmail",title:"Copier l’adresse",text:"⧉",onclick:()=>copyTxt(t.m,"Adresse copiée")}):null))));
-  const bd=h("div",{class:"pbd"});b.append(bd);const M=pMerge(),nHid=M.L.filter(p=>p.st==="dbl").length;
+  const M=pMerge();
+  if(M.tl&&M.tl.length)b.append(h("div",{class:"ptr"},h("span",{text:"📣"}),h("b",{text:"Com rep transversale"}),
+    ...M.tl.map(t=>h("span",{class:"pn2"},h("span",{text:pDisp(t.n)}),t.m?h("a",{class:"pmail",href:pMailUrl([t.m]),target:"gmail",title:"Écrire à "+t.m,text:"✉"}):null,t.m?h("button",{class:"pmail",title:"Copier l’adresse",text:"⧉",onclick:()=>copyTxt(t.m,"Adresse copiée")}):null))));
+  const bd=h("div",{class:"pbd"});b.append(bd);const nHid=M.L.filter(p=>p.st==="dbl").length;
   function fill(){bd.textContent="";const s=pQ.trim().toLowerCase(),act=p=>!p.st||p.st==="sui",live=p=>!p.extra&&p.st!=="dem"&&p.st!=="arr"&&p.st!=="dbl";
     for(const y of ys){if(pYear!=="all"&&String(y)!==pYear)continue;
       const all=M.L.filter(p=>p.y===y&&(pShowHid||p.st!=="dbl")),secs=["GA","GD","PROG",...(all.some(p=>p.f==="GD/PROG")?["GD/PROG"]:[])],col=h("section",{class:"pcol"}),dl=all.filter(p=>p.r.includes("Délégué")&&p.m&&act(p)).map(p=>p.m),ne=all.filter(live).length;
@@ -1222,6 +1224,7 @@ function rPromos(b){b.textContent="";pAuto();
           f==="*"?h("span",{class:"pc",style:"background:"+(FC[p.f]||"#777"),text:p.f}):null,
           p.cp?h("span",{class:"pc cp",title:"Contrat probatoire",text:"CP"}):null,
           p.r.includes("Délégué")?h("span",{class:"pc d",text:"Délégué"}):null,
+          p.r.includes("Com rep")?h("span",{class:"pc cr",title:"Com rep transversale",text:"Com rep"}):null,
           S?h("span",{class:"pc",style:"background:"+S.c,title:"Marquage local (clic droit pour changer)",text:S.l}):null,
           p.extra?h("span",{class:"pmu",title:"Cette personne figure dans le fichier des délégués mais pas dans la liste des étudiants. Clic droit : « C’est le même étudiant que… »",text:"hors liste"}):null,
           p.m?h("a",{class:"pmail",href:pMailUrl([p.m]),target:"gmail",title:"Écrire à "+p.m,text:"✉"}):h("span",{class:"pmail",style:"opacity:.3",title:"Pas d’adresse",text:"✉"})))}}
