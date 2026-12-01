@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="enviro-ui" content="20261201-2250">
+<meta name="enviro-ui" content="20261201-2310">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enviro Travail</title>
 <style>
@@ -376,6 +376,8 @@ button,.btn{border-color:transparent;box-shadow:0 1px 3px rgba(0,0,0,.16)}
 .btn.ib:hover{background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 60%,var(--card)),color-mix(in srgb,var(--ac) 32%,var(--card)));border:0}
 .btn.ib .ico svg{width:17px;height:17px;stroke-width:2.1;color:var(--act)}
 .btn.ib.sm{padding:3px 11px 3px 8px}
+:root section.card.w,:root[data-theme] section.card.w{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid color-mix(in srgb,var(--tx) 8%,transparent);box-shadow:0 4px 18px rgba(20,20,30,.10)}
+:root[data-theme="light"] section.card.w{background:#fff}
 </style></head>
 <body>
 <header id="mb"><b>Enviro Travail</b><nav id="tabs"></nav><span class="sp"></span><button id="bell"></button><button id="rmb" title="Rappels"></button><button id="bgb" title="Couleur du fond">🎨</button><button id="thm"></button><span id="clk"></span></header>
@@ -1116,7 +1118,7 @@ window.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)retur
 /* ---------- Promos : étudiants GA / GD / PROG + délégués (données locales uniquement) ---------- */
 const PRK="enviro.promos",PRS="enviro.psrc";
 let promos=(()=>{try{const d=JSON.parse(localStorage.getItem(PRK)||"null");return d&&d.students?d:null}catch{return null}})(),
-  pSrc=Object.assign({eleves:{url:"",tab:"INSCRITS"},deleg:{url:"",tab:""},pfe:{url:"",tab:"PFE 2027 GAME"}},ld(PRS,{})),pYear=ld("enviro.pyear","all"),pView=ld("enviro.pview","sec"),pQ="",pDel=false,pBusy={},pOpen=false;
+  pSrc=Object.assign({eleves:{url:"",tab:"INSCRITS"},deleg:{url:"",tab:""},pfe:{url:"",tab:"PFE 2027 GAME"},projm2:{url:"",tab:""},projm3:{url:"",tab:""}},ld(PRS,{})),pYear=ld("enviro.pyear","all"),pView=ld("enviro.pview","sec"),pQ="",pDel=false,pBusy={},pOpen=false;
 function pSave(d){promos=d;try{if(d)localStorage.setItem(PRK,JSON.stringify(d));else localStorage.removeItem(PRK)}catch{toast("Impossible d’enregistrer la liste sur cet ordinateur")}}
 const pSaveSrc=()=>sv(PRS,pSrc);
 async function unzip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
@@ -1234,7 +1236,7 @@ function pMenu(e,p){e.preventDefault();const it=[];
   ctxMenu(e,it)}
 function pApply(kind,g,info){let d=Object.assign({students:[],deleg:[],trans:[],pfe:[],warnE:[],warnD:[],meta:{}},promos||{});d.meta=Object.assign({},d.meta);let n;
   if(kind==="eleves"){const r=parseEleves(g);d.students=r.list;d.warnE=r.warn;n=r.list.length}
-  else if(kind==="pfe"){const r=parsePfe(g);d.pfe=r.list;d.warnP=r.warn;n=r.list.length}
+  else if(kind==="pfe"||kind==="projm2"||kind==="projm3"){const r=parsePfe(g);d[kind]=r.list;n=r.list.length}
   else{const r=parseDeleg(g);d.deleg=r.deleg;d.trans=r.trans;d.warnD=r.warn;n=r.deleg.length+r.trans.length}
   d.meta[kind]={at:Date.now(),n,file:info.file||"",tab:info.tab||""};pSave(d);return n}
 function pMeta(kind,o){const d=Object.assign({students:[],deleg:[],trans:[],meta:{}},promos||{});d.meta=Object.assign({},d.meta);d.meta[kind]=Object.assign({},d.meta[kind],{err:undefined},o);
@@ -1259,19 +1261,19 @@ async function pLoad(kind,silent){const S=pSrc[kind];if(pBusy[kind])return;const
     pApply(kind,p.values||[],{tab:p.tab});if(!silent)toast("Lu : "+(p.title||"Sheet")+" · onglet « "+(p.tab||"")+" »")}
   catch(e){const raw=String((e&&e.message)||e||"").replace(/\s+/g," ").slice(0,260);pMeta(kind,{err:pErrTxt(e)+" [Détail technique : "+raw+"]"})}
   pBusy[kind]=0;if(tab==="promos")renderAll()}
-function pAuto(){if(!mcp)return;for(const k of["eleves","deleg","pfe"]){const S=pSrc[k],M=(promos&&promos.meta&&promos.meta[k])||{};if((S.url||"").trim()&&!pBusy[k]&&!M.err&&Date.now()-(M.at||0)>6*36e5)pLoad(k,true)}}
+function pAuto(){if(!mcp)return;for(const k of["eleves","deleg","pfe","projm2","projm3"]){const S=pSrc[k],M=(promos&&promos.meta&&promos.meta[k])||{};if((S.url||"").trim()&&!pBusy[k]&&!M.err&&Date.now()-(M.at||0)>6*36e5)pLoad(k,true)}}
 async function impFile(kind,f){try{
   const g=/\.xlsx$/i.test(f.name)?await xlsxGrid(await f.arrayBuffer(),pSrc[kind].tab):csvGrid(await f.text()),n=pApply(kind,g,{file:f.name});
   if(!n){pMeta(kind,{err:"Aucune ligne utile trouvée dans ce fichier."});toast("Aucune ligne utile trouvée dans ce fichier");renderAll();return}
-  toast(n+(kind==="eleves"?" étudiants GA/GD/PROG":kind==="pfe"?" membres de projets":" délégués")+" importés");renderAll()
+  toast(n+(kind==="eleves"?" étudiants GA/GD/PROG":kind!=="deleg"?" membres de projets":" délégués")+" importés");renderAll()
 }catch(e){console.error(e);pMeta(kind,{err:pErrTxt(e)});toast("Fichier illisible ou colonnes introuvables");renderAll()}}
 function copyTxt(s,msg){const ok=()=>toast(msg||"Copié");
   const fb=()=>{const t=h("textarea",{style:"position:fixed;opacity:0"});t.value=s;document.body.append(t);t.select();try{document.execCommand("copy");ok()}catch{}t.remove()};
   try{navigator.clipboard.writeText(s).then(ok,fb)}catch{fb()}}
 const pMailUrl=l=>composeUrl()+"&to="+encodeURIComponent(l.join(","));
-function pfeSec(bd,s){const P=promos||{},F=P.pfe||[];if(!F.length)return;const M=pMerge(),pm=pfeMatch(F,M.L),pr=[];
+function pfeSec(bd,s,key,ttl){const P=promos||{},F=P[key]||[];if(!F.length)return 0;const M=pMerge(),pm=pfeMatch(F,M.L),pr=[];
   for(const m of pm){let g=pr.find(x=>x.n===m.e.proj);if(!g)pr.push(g={n:m.e.proj,l:[]});g.l.push(m)}
-  if(!pr.length)return;const sec=h("section",{class:"pfe"},h("h3",{text:"Projets PFE 2027 · Game"}),h("div",{class:"pfg"}));
+  if(!pr.length)return;const sec=h("section",{class:"pfe"},h("h3",{text:ttl}),h("div",{class:"pfg"}));
   for(const g of pr){let L=g.l;if(s)L=L.filter(m=>(m.e.full+" "+m.e.nom+" "+m.e.pre).toLowerCase().includes(s));if(s&&!L.length)continue;
     const nf=f=>L.filter(m=>m.e.f===f).length;
     sec.lastChild.append(h("div",{class:"pcol"},h("div",{class:"pch"},h("b",{text:/^transversal/i.test(g.n)?"Équipe transversale":g.n}),h("span",{class:"pmu",text:g.l.length+" étudiants"}),...["GA","GD","PROG"].map(f=>nf(f)?h("span",{class:"pcnt",style:"color:"+FC[f],text:f+" "+nf(f)}):null)),
@@ -1285,13 +1287,13 @@ function pfeSec(bd,s){const P=promos||{},F=P.pfe||[];if(!F.length)return;const M
           m.com?h("span",{class:"pc cm",title:m.e.roles.join(" · "),text:"Com rep"}):null,
           m.e.roles.filter(r=>!/^com/i.test(r)).map(r=>h("span",{class:"pmu",text:r})),
           null)})))}
-  if(sec.lastChild.children.length)bd.append(sec)}
-function rPromos(b){b.textContent="";pAuto();
+  if(sec.lastChild.children.length){bd.append(sec);return 1}return 0}
+function rPromos(b){b.textContent="";pAuto();if(!["all","pfe","m2","m3"].includes(pYear))pYear="all";
   let kindF="eleves";
   const fi=h("input",{type:"file",accept:".xlsx,.csv,.txt",style:"display:none",onchange:e=>{const f=e.target.files[0];if(f)impFile(kindF,f);e.target.value=""}}),pick=k=>{kindF=k;fi.click()};b.append(fi);
   const P=promos||{students:[],deleg:[],trans:[],meta:{}},hasData=(P.students||[]).length||(P.deleg||[]).length;
   const card=(k,title,help)=>{const S=pSrc[k],M=(P.meta&&P.meta[k])||{};
-    const st=M.err?M.err:M.at?"Lu le "+new Date(M.at).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" · "+M.n+(k==="eleves"?" étudiants GA/GD/PROG":k==="pfe"?" membres de projets":" délégués et com rep")+(M.file?" · fichier « "+M.file+" »":M.tab?" · onglet « "+M.tab+" »":""):"Pas encore lu";
+    const st=M.err?M.err:M.at?"Lu le "+new Date(M.at).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" · "+M.n+(k==="eleves"?" étudiants GA/GD/PROG":k!=="deleg"?" membres de projets":" délégués et com rep")+(M.file?" · fichier « "+M.file+" »":M.tab?" · onglet « "+M.tab+" »":""):"Pas encore lu";
     return h("div",{class:"psc"},h("b",{text:title}),h("div",{class:"pmu",text:help}),
       h("div",{class:"psr"},h("input",{class:"purl",type:"url",placeholder:"Lien du Google Sheet  https://docs.google.com/spreadsheets/d/…",value:S.url||"",title:"Copie l’adresse du Google Sheet depuis la barre du navigateur",onchange:e=>{S.url=e.target.value.trim();pSaveSrc()}}),
         h("input",{class:"ptab",placeholder:"Onglet",value:S.tab||"",title:"Nom de l’onglet. Vide : l’onglet du lien (…#gid=), sinon le premier.",onchange:e=>{S.tab=e.target.value.trim();pSaveSrc()}}),
@@ -1302,6 +1304,8 @@ function rPromos(b){b.textContent="";pAuto();
     card("eleves","Liste des étudiants","Feuille « INSCRITS » : colonnes Nom, Prénom, Prénom d’usage, Adresse mail Artfx et CLASSE 2026-2027. Seules les classes GA, GD et PROG sont gardées."),
     card("deleg","Délégués de classe","Feuille des représentants : les délégués sont repérés dans la liste des étudiants par leur adresse mail. La ligne « Transversal com rep » est lue aussi."),
     card("pfe","Projets PFE","Onglet « PFE 2027 GAME » du fichier des équipes PFE : projets, départements et ROLE (COMMUNICATION = com représentative)."),
+    card("projm2","Projets M2","Même modèle que le fichier PFE (colonnes PROJECTS, NOM, PRENOM, DEPARTMENT, ROLE 1…). Pas encore branché."),
+    card("projm3","Projets M3","Même modèle que le fichier PFE. Pas encore branché."),
     h("div",{class:"pmu",text:"Les données lues restent sur cet ordinateur : elles ne sont ni publiées ni envoyées ailleurs. Seuls le nom, le prénom d’usage, l’adresse Artfx et la classe sont conservés."}),
     h("div",{class:"psr"},h("button",{class:"btn sm"+(pDel?" danger":""),text:pDel?"Confirmer l’effacement ?":"Effacer les données de cet ordinateur",onclick:()=>{if(!pDel){pDel=true;renderAll();setTimeout(()=>{if(pDel){pDel=false;if(tab==="promos")renderAll()}},4000);return}pDel=false;pSave(null);renderAll()}})));
   const pLsHid=()=>{const n=M0().filter(p=>p.st==="dbl").length;return n?h("button",{class:"btn sm"+(pShowHid?" on":""),text:"🚫 "+n+" masqué"+(n>1?"s":""),title:"Afficher ou cacher les doublons masqués",onclick:()=>{pShowHid=!pShowHid;renderAll()}}):document.createDocumentFragment()},M0=()=>pMerge().L;const force=!hasData||!(pSrc.eleves.url||"").trim()||!(pSrc.deleg.url||"").trim()||Object.values(P.meta||{}).some(m=>m&&m.err),showSrc=pOpen||force;
@@ -1311,7 +1315,7 @@ function rPromos(b){b.textContent="";pAuto();
   if(!hasData){b.append(h("div",{class:"pe"},h("div",{class:"pei",text:"🎓"}),h("h3",{text:"Branche tes Google Sheets"}),
     h("p",{class:"pmu",text:"Colle ci-dessous le lien de chaque feuille, puis clique sur « ↻ Lire »."})),src);return}
   const ys=[...new Set([2,3,4,5,...(P.students||[]).map(p=>p.y),...(P.deleg||[]).map(p=>p.y)])].sort((a,c)=>a-c),bar=h("div",{class:"pbar"}),seg=h("div",{class:"seg"});
-  for(const[k,l]of[["all","Toutes"],...ys.map(y=>[String(y),"M"+y])])seg.append(h("button",{class:pYear===k?"on":"",text:l,onclick:()=>{pYear=k;sv("enviro.pyear",k);renderAll()}}));
+  for(const[k,l]of[["all","Toutes"],["pfe","PFE"],["m2","Projet M2"],["m3","Projet M3"]])seg.append(h("button",{class:pYear===k?"on":"",text:l,onclick:()=>{pYear=k;sv("enviro.pyear",k);renderAll()}}));
   const q=h("input",{type:"search",placeholder:"Chercher un nom ou une adresse…",value:pQ,oninput:e=>{pQ=e.target.value;fill()}});
   const sv2=h("div",{class:"seg"});for(const[k,l]of[["sec","Par classe"],["all","Liste complète"]])sv2.append(h("button",{class:pView===k?"on":"",text:l,title:k==="all"?"Tous les étudiants de la promo dans une seule liste, par ordre alphabétique":"Séparer GA, GD et PROG",onclick:()=>{pView=k;sv("enviro.pview",k);renderAll()}}));
   bar.append(seg,sv2,q,h("span",{style:"flex:1"}),h("button",{class:"btn sm"+(showSrc?" on":""),text:"⚙ Sources",title:force?"À compléter ou à corriger":"Afficher ou masquer les liens des Google Sheets",onclick:()=>{if(force)return;pOpen=!pOpen;renderAll();if(pOpen)window.scrollTo(0,0)}}),pLsHid(),h("button",{class:"btn sm",text:"↻ Actualiser",title:"Relire les Google Sheets",onclick:()=>{["eleves","deleg"].forEach(k=>{if((pSrc[k].url||"").trim())pLoad(k)})}}));
@@ -1321,7 +1325,7 @@ function rPromos(b){b.textContent="";pAuto();
     ...M.tl.map(t=>h("span",{class:"pn2"},h("span",{text:pDisp(t.n)}),t.m?h("a",{class:"pmail",href:pMailUrl([t.m]),target:"gmail",title:"Écrire à "+t.m,text:"✉"}):null,t.m?h("button",{class:"pmail",title:"Copier l’adresse",text:"⧉",onclick:()=>copyTxt(t.m,"Adresse copiée")}):null))));
   const bd=h("div",{class:"pbd"});b.append(bd);const nHid=M.L.filter(p=>p.st==="dbl").length;
   function fill(){bd.textContent="";const s=pQ.trim().toLowerCase(),act=p=>!p.st||p.st==="sui",live=p=>!p.extra&&p.st!=="dem"&&p.st!=="arr"&&p.st!=="dbl";
-    for(const y of ys){if(pYear!=="all"&&String(y)!==pYear)continue;
+    for(const y of ys){if(pYear!=="all")continue;
       const all=M.L.filter(p=>p.y===y&&(pShowHid||p.st!=="dbl")),secs=["GA","GD","PROG",...(all.some(p=>p.f==="GD/PROG")?["GD/PROG"]:[])],col=h("section",{class:"pcol"}),dl=all.filter(p=>p.r.includes("Délégué")&&p.m&&act(p)).map(p=>p.m),ne=all.filter(live).length;
       col.append(h("div",{class:"pch"},h("b",{text:"M"+y+" · Game"}),h("span",{class:"pmu",text:ne+(ne>1?" étudiants":" étudiant")}),...["GA","GD","PROG"].map(f=>{const n=all.filter(p=>live(p)&&p.f===f).length;return n?h("span",{class:"pcnt",style:"color:"+FC[f],text:f+" "+n}):null}),h("span",{style:"flex:1"}),
         dl.length?h("a",{class:"btn sm",href:pMailUrl(dl),target:"gmail",title:"Écrire à tous les délégués de M"+y,text:"✉ Délégués"}):null));
@@ -1345,7 +1349,8 @@ function rPromos(b){b.textContent="";pAuto();
           p.extra?h("span",{class:"pmu",title:"Cette personne figure dans le fichier des délégués mais pas dans la liste des étudiants. Clic droit : « C’est le même étudiant que… »",text:"hors liste"}):null,
           p.m?h("a",{class:"pmail",href:pMailUrl([p.m]),target:"gmail",title:"Écrire à "+p.m,text:"✉"}):h("span",{class:"pmail",style:"opacity:.3",title:"Pas d’adresse",text:"✉"})))}}
       if(s&&!shown)continue;bd.append(col)}
-    pfeSec(bd,s);
+    {let any=0;for(const[key,ttl,id]of[["pfe","Projets PFE 2027 · Game","pfe"],["projm2","Projets M2","m2"],["projm3","Projets M3","m3"]])if(pYear==="all"||pYear===id)any+=pfeSec(bd,s,key,ttl)?1:0;
+      if(pYear!=="all"&&!any)bd.append(h("div",{class:"pem",style:"grid-column:1/-1",text:s?"Aucun résultat":"Pas encore de données : colle le lien du Google Sheet dans ⚙ Sources."}))}
     if(!bd.children.length)bd.append(h("div",{class:"pem",text:"Aucun résultat"}))}
   fill();
   pSize=()=>{if(!bd.isConnected)return;let y=0,e=bd;while(e&&e!==document.body&&e!==document.documentElement){y+=e.offsetTop;e=e.offsetParent}bd.style.maxHeight="none"};
